@@ -1,0 +1,28 @@
+\section{Discussion and limitations}\label{sec:discussion}
+
+Maximizing first acceptance can sacrifice later hits. Maximizing retained length can in turn make a request slower.
+For a fixed policy, we recommend tuning a path on the deployment device, pricing branches at the expected concurrency and timing the two schedules end to end.
+A fair comparison keeps the forecast, precision and row limit fixed.
+The one-split guarantee concerns survival within a call. Sharp guarantees for repeated splits and joint optimization of forecasts and schedules remain open.
+
+\paragraph{Workload and tail latency.}
+In packs of 16, repricing lowered the mean time but raised the observed 99th percentile from 127.70 to 150.26\,ms.
+If the original Merge plan is already resident and all 482\,s of profiling, search and setup are charged to the new plan, the mean saving pays for the switch after about 39,600 packs.
+Either tail latency or a short deployment can therefore change the decision.
+
+\paragraph{Exactness and deployment.}
+The proofs assume ideal arithmetic and a fixed target denoiser.
+Floating-point predictions can depend on batch width \citep{hebatch,gondbatch}.
+We distinguish algebraic exactness from agreement of finite-precision implementations (\apref{app:protocol}).
+The timings use recordings and simulator observations.
+They measure neither closed-loop task success nor physical robot performance.
+In a live control loop, even a change in latency can alter which observations arrive before the next action.
+Faster inference preserves systematic errors in the underlying policy and provides no safety or worst-case response guarantee.
+The same techniques could also lower the cost of generating misleading media.
+
+\paragraph{Use of AI tools.}
+OpenAI Codex assisted with formulating the research questions, developing algorithms and proofs, implementing and running experiments, training policies, processing public data, analyzing results, reviewing prior work, and preparing text, figures and tables.
+A second AI writing assistant helped select and organize material.
+The independent implementations and interval calculations also used AI assistance.
+No language model served as a judge or supplied reference labels.
+The author reviewed the theoretical arguments and experimental results and takes responsibility for the manuscript.

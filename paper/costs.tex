@@ -1,0 +1,98 @@
+\section{What could better scheduling or verification save?}\label{app:costs}
+
+The two comparisons in \secref{sec:load} use a common grid of 68 physical widths up to 2,048 rows. A nonempty call costs its median device time plus $35\,\mu$s. Competing lower bounds allow the cheapest covering width, whereas a fixed evaluated plan uses its specified padding.
+The distribution is uniform on 1,024 ordinary PushT trajectories, one query drawn uniformly per fresh reference episode (reset seeds 8724000--8725023).
+No launch time from this bank enters the prices or schedules. Both comparisons assume a fixed row-independent target field.
+
+\subsection{One lane with a path optimizer that sees extra information}
+
+Suppose a path of $\ell$ rows including its root is chosen at restart $t$, $1\le\ell\le T-t$.
+For trajectory $i$ let $D_{t,j}(i)$ be \eqref{eq:path} at this start. Under maximal block verification the probability of advancing $a$ steps is
+\[
+ q_{t,\ell,a}(i)=
+ \begin{cases}
+ D_{t,a-1}(i)-D_{t,a}(i),&1\le a<\ell,\\
+ D_{t,\ell-1}(i),&a=\ell .
+ \end{cases}
+\]
+Allow the optimizer to learn the trajectory after $r$ calls. Until then it sees past lengths and advances.
+Write $c_\ell$ for the cheapest covering price. Once the trajectory is revealed, its optimal continuation cost is
+\[
+ J_t(i)=\min_\ell\left\{c_\ell+\sum_a q_{t,\ell,a}(i)J_{t+a}(i)\right\},\qquad J_T(i)=0.
+\]
+For a vector of nonnegative path masses $w$, set $H_t^0(w)=\sum_iw_iJ_t(i)$ and $H_T^r(w)=0$.
+Before revelation use
+\[
+ H_t^r(w)=\min_\ell\left\{c_\ell\sum_iw_i+\sum_a H_{t+a}^{r-1}(w\odot q_{t,\ell,a})\right\},
+ \qquad r\ge1.
+\]
+Here $\odot$ denotes coordinatewise multiplication.
+Fresh continuation updates the path masses after observing $a$ exactly as in the recursion.
+Induction gives the optimal relaxed bill. With uniform $w$, $H_0^3(w)$ bounds every fixed path table from below. The relaxation retains the same forecast and maximal block check. Deliberately discarding successful edges can change the comparison.
+All lengths $\ell>a$ share the same probability of failure at advance $a$. Accumulating failure terms and storing each one-call continuation expression gives $O(mT^3)$ work and $O(mT^2)$ storage for three calls on $m$ paths.
+
+For each positive-depth probability $D$ and the fixed Merge probabilities, take $Q_0=2^{29}$, $d=\lfloor Q_0 D\rfloor$, and enclose the saved value in $[(d-1)/Q_0,(d+2)/Q_0]\cap[0,1]$.
+A second computation reconstructing innovations from states had to lie in the same intervals.
+Keep depth zero exact. Difference opposite endpoints for advance bounds and clip below at zero.
+The recursion has only sums, minima and products of nonnegative quantities. Lower masses and prices with downward nanosecond rounding give lower bounds, and upper rounding gives upper bounds.
+Keep exact integer sums for the first three shared decisions.
+This gives at least 4.619\,ms for the relaxed path and at most 4.444\,ms for the original Merge schedule.
+The bounds take the saved probability intervals as inputs. They do not certify floating-point network arithmetic.
+
+The amount of extra information matters. The following lower bounds round down in milliseconds per request.
+The final column applies to a path whose first three length choices use only past lengths and advances. It also applies to a fixed restart table.
+\begin{center}\small
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Calls before revelation $r$ & 0 & 1 & 2 & 3\\
+\midrule
+Lower bound $H_0^r$ (ms) & 4.288 & 4.462 & 4.590 & 4.619\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent
+Revealing the whole trajectory immediately gives a bound below the frozen Merge charge.
+With three decisions before revelation the separation is already at least $0.176$\,ms using unrounded endpoints.
+A policy with access to additional state features lies outside this comparison.
+
+\Needspace{17\baselineskip}
+\subsection{Sixteen lanes with arbitrary advances}
+
+Freeze a table with row count $w_t$ and maximum advance $a_t$ at restart $t$.
+Each active lane must buy all its rows but can choose any advance from 1 to $a_t$.
+Even coordination across lanes and full knowledge of the future are allowed.
+Let $c_*(z)=\min_{s\ge z}c(s)$ for positive widths and $c_*(0)=0$.
+This price is nondecreasing. Pad sequences with zeros on the right and let $\mathcal P$ keep one copy of each coordinatewise minimal vector.
+Prepending a width gives
+\[
+ \mathcal W_T=\{()\},\qquad
+ \mathcal W_t=\mathcal P\{(w_t,v)\mid 1\le a\le a_t,\ v\in\mathcal W_{t+a}\}.
+\]
+Every legal sequence dominates some member by backward induction.
+Each retained vector comes with a legal sequence of advances under the relaxation.
+Consequently the exact relaxed charge is
+\[
+ L_B=\min_{v_1,\ldots,v_B\in\mathcal W_0}
+       \sum_r c_*\left(\sum_{i=1}^B v_{i,r}\right).
+\]
+This is a lower bound for every verifier respecting that schedule and the synchronous, no-refill execution model.
+
+The original Merge table has five undominated vectors at the root. At $B=16$ one minimizing choice uses advances $(64,31,5)$ and rows $(64,32,13)$ in every lane.
+A separate computation enumerating only the first three rounds and pricing the minimum remaining rows at $\min_s c(s)/s$ gave the same floor.
+To bound the repriced schedule's expected charge, propagate lower and upper transition masses separately, including the terminal width-zero state. Round each product outwards at scale $2^{29}$.
+Summing over 1,024 paths gives width intervals with denominator $2^{39}$.
+Intersect each with the interval implied by the remaining probabilities and use nonnegative integer convolution in \eqref{eq:batch} at denominator $2^{39B}$.
+
+The original table's per-realization floor is 40.290\,ms, above the repriced path's upper bound of 36.434\,ms \emph{in expectation}.
+Of 1,024 actual packs under the repriced plan, 1,023 had a modeled charge below this floor.
+These packs are distinct from the 1,024 ordinary paths.
+The separation also held under each of seven individual price passes. It does not exclude faster branching schedules or imply a bound on host time.
+
+\subsection{Scope of the screening benchmark}
+
+For the refit in \secref{sec:pricing}, we used the 768 development trajectories and all 4,950 restart-depth log ratios per path.
+For each prefix and fan-out, evaluate arm lengths up to the last survivor using cumulative sums, which explains why the number of evaluated lengths exceeds the number of survivors.
+One-thread NumPy 1.26.4 on a shared Xeon Gold 6530 was timed for six complete refits per method in balanced order.
+The clock includes loading prepared ratios, optimization, convolution, writing and reloading schedules.
+It excludes profiling, training, compilation and construction of the ratio bank.
+The screened and exhaustive runs agreed on discrete decisions for ten candidate schedules and six retained entries. Screening applies to a local update with fixed reach probabilities and continuation values.

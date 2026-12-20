@@ -1,0 +1,116 @@
+\section{Checking the numerical bounds}\label{app:numerics}
+
+Figures~\ref{fig:rule} and~\ref{fig:frontier} use deterministic enclosures. Timing intervals in \secref{sec:exp} come from resampling.
+The ancillary data include the rational rank tests, mixtures and numerical endpoints. No optimizer convergence assumption is needed.
+
+\subsection{Minimum list sizes in Figure~\ref{fig:rule}c}
+
+At each reported $K$, bound the miss probability below at $K-1$ and above at $K$.
+Risk is nonincreasing for Pair, Merge and D-GRS by the availability bound, the key recursion and the sequential construction, respectively.
+For a rank lottery on a longer list, first discard a uniformly chosen slot independently of the values, then apply the shorter lottery.
+The induced rank weights on the full list are fixed by exchangeability.
+For $d=2$ and independent offers, the outward bounds straddle $1\%$ as follows.
+\begin{center}
+\small
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Rule & Minimum $K$ & Lower bound at $K-1$ & Upper bound at $K$\\
+\midrule
+Pair & 406 & .0100060931456 & .0099743059311\\
+Merge & 826 & .0100009837145 & .0099862558442\\
+Best fixed rank lottery & 4,351 & .0100004168626 & .0099996289762\\
+D-GRS & 18,478 & .0100000495489 & .0099997314275\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+For Pair, bracket the upper root of $r=h$ and bound \eqref{eq:miss} by monotonicity of each CDF.
+For Merge, $S=\log(dP/dQ)$ under $P$ is $N(d^2/2,d^2)$.
+By \eqref{eq:merge} the miss probability is $\E_P(1-e^{-S})_+^K$.
+Expanding on $S>0$ gives
+\[
+ \sum_{j=0}^K(-1)^j\binom Kj e^{j(j-1)d^2/2}\barPhi((j-1/2)d).
+\]
+We cross-checked the alternating sum by integrating the nonnegative integrand in standard normal coordinates from $-d/2$ to 13 with validated quadrature, charging $\barPhi(13)$ for the tail.
+For D-GRS propagate interval endpoints through $\lambda\mapsto\lambda+1-m(\lambda)$, an increasing function, and evaluate $1-m(\lambda_K)$.
+
+\paragraph{Lower bound for all fixed mixtures.}
+For any step function taking values in $[0,1]$ with jumps $\Delta_i$ at normal scores $x_i$, the target expectation minus the largest rank expectation bounds the optimal miss probability below by
+\[
+ \min_{1\le j\le K}\sum_i\Delta_i
+ \left\{\Prb(\Bin(K,\Phi(x_i))\ge j)-\Phi(x_i-d)\right\}.
+\]
+This uses the rank CDF and linearity in the lottery. The ancillary file gives the test at $K-1$ and a feasible mixture at $K$.
+
+\paragraph{Upper bound for a supplied mixture.}
+For weights $w_0,\ldots,w_{K-1}$ on ranks $1,\ldots,K$, set $g(z)=K\E w_J$ with $J\sim\Bin(K-1,\Phi(z))$.
+Integrate $(r(\Phi(z))-g(z))_+\,d\Phi(z)$.
+For integer $v\ge1$,
+\[
+ \sup_z|g^{(v)}(z)|\le K\max_j w_j\sqrt{v!(K-1)^v}.
+\]
+Indeed $J$ counts nonpositive entries of $K-1$ independent unit-variance normals of mean $-z$.
+Translation acts along the unit all-ones direction with speed $\sqrt{K-1}$.
+Differentiate the normal density and apply Cauchy--Schwarz to the order-$v$ probabilists' Hermite polynomial of second moment $v!$.
+
+Interpolate $r-g$ at $v$ equidistant knots including the endpoints of $[a,b]$. For $N=v-1$, add the error
+\[
+ \frac{(b-a)^v N!}{N^v v!}
+ \left(d^v r(\Phi(b))+K\max_j w_j\sqrt{v!(K-1)^v}\right)
+\]
+on both sides of the Bernstein coefficient range.
+The product of distances to integer knots on $[\ell,\ell+1]\subset[0,N]$ is bounded by $(\ell+1)!(N-\ell)!\le N!$.
+On a sign-certified interval integrate by CDF increments or return zero.
+Otherwise bound the integral by the smaller of target mass and proposal mass times the positive density bound. Subdivide as needed and charge both target tails.
+We used $v=9$ on $[-8,9]$ for smaller mixtures and $v=13$ on $[-8,10]$ for the large cases, with outward rounding.
+
+\Needspace{8\baselineskip}
+\paragraph{Independent check.}
+The supplied checker bounds the Lebesgue density difference $D(z)=\phi(z-d)-\phi(z)g(z)$ using Chebyshev interpolation.
+Horizontal integration gives $|\Phi(x+iy)|\le e^{y^2/2}\Phi(x)$ and the analogous complementary bound.
+Consequently $|D(x+iy)|\le(1+K\max_j w_j)\phi(0)e^{Ky^2/2}$.
+For the 24 Chebyshev roots on a cell of width $h$, the monic node product has norm $2(h/4)^{24}$.
+Cauchy's derivative estimate on a circle of radius $R=\sqrt{24/K}$ thus gives uniform error at most $2(h/(4R))^{24}(1+K\max_j w_j)\phi(0)e^{12}$.
+Add this to each Bernstein coefficient and integrate its positive part as an upper bound, using nonnegativity of the basis.
+The checker charges the two target tails outside $[-7,9]$. Its independently rounded bounds may differ in their last digits while certifying the same integer thresholds.
+
+\subsection{A bounded grid for Figure~\ref{fig:frontier}}\label{app:grid}
+
+Take $K=2,L=1,d_1=d_2=1$. For a lognormal ratio at distance $d_i$ put
+\[
+ B_i(v)=\Phi(d_i/2-\log(v)/d_i)-v\Phi(-d_i/2-\log(v)/d_i).
+\]
+This is the mean excess above $v$ under its proposal. Then $J(a,\lambda)=a\,j(\log(\lambda/a))$ with $j(x)=B_2(e^x)-(1-e^x)_+$.
+The function $j$ is increasing for $x<0$ and decreasing for $x>0$, with maximum at $x=0$.
+
+Use grid $t_i=K e^{ih}$, $i\le0$, $h=1/4096$ for densities and prices.
+A price below $1-b$ cannot pay for itself since $\E J(\alpha_b,\lambda)-V_b(\lambda)\le b-1+\lambda$.
+Start the price grid just below $1-b$.
+For a density cell $[t_i,t_{i+1})$, its weight is the difference of tail moments $\E[\alpha_b\ind\{\alpha_b>x\}]$ at its endpoints.
+These moments equal $\Phi(d_1/2-\log(x)/d_1)-(1-b)$ below $C_b$ and zero above it.
+Bracket the clipping atom by $B_1(C_b)=1-b$ and check that no endpoint meets it.
+Charge the entire first moment below the working density grid once to the upper bound.
+
+For a lower bound on $D_b$ in \eqref{eq:two}, use point prices $t_k$ at their actual cost and the lesser endpoint value of $j$ on $[(k-i-1)h,(k-i)h]$.
+For an upper bound group all prices in $[t_k,t_{k+1}]$ into one item.
+Use the maximum of $j$ on $[(k-i-1)h,(k-i+1)h]$ and charge once at a lower bound on cost throughout the cell.
+This dominates any number of prices there since rewards use a maximum and costs are nonnegative.
+To bound $V_b=\min(H^*,H^*-B_1+1-b)$ on $[u,v]$, use $H^*(v)$ for the first term.
+For the second, its derivative is at least $(u/K)^{1/(K-1)}-\Phi(d_1/2+\log(v)/d_1)$. Use the value at $u$ plus the minimum of zero and this derivative bound times $v-u$, clipping below at zero.
+
+\paragraph{Finite optimization.}
+For prices in increasing order let $S_k(t)$ be the weighted utility of price $k$ summed over density indices $i\ge t$, including an empty suffix.
+The utilities are translates of a unimodal sequence.
+Appending a price adds the positive part of its difference from the last price, since wherever the new price beats the last, the last was at least as good as all previous prices.
+This improvement occurs on a suffix, up to ties, by unimodality of the translated sequence.
+With item cost $v_k$, initialize $M(t)=0$ and update
+\[
+ D_k=\max_t\{M(t)+S_k(t)\}-v_k,\qquad M(t)\leftarrow\max\{M(t),D_k-S_k(t)\}.
+\]
+Here $D_k$ is the best value ending in item $k$. Take the maximum with zero over all such values.
+This recursion follows by maximizing the suffix improvement over possible predecessors.
+
+We used 160-bit interval arithmetic for edge quantities. Round moments and utilities outwards on scales $2^{37}$ and $2^{24}$, preserving unimodality in the conservative direction.
+The cost and recursion scale is $2^{61}$. Rounded moments sum to at most 1.1 and utilities are bounded by one, so intermediate sums fit signed 64-bit integers.
+Subtract the two bounds from $2b$ in reverse order to enclose length.
+Outward subtraction of the unrounded length intervals at $\eta=0.001$ and zero gives the interval reported in \secref{sec:frontier}.

@@ -1,0 +1,233 @@
+\section{Proof of the finite-depth tradeoff}\label{app:proof}
+
+We prove the order in \thmref{thm:trade} by two transformations.
+The upper bound restores first acceptance to $\bs$ while retaining most of every later prefix law.
+For the lower bound, a single reduction of $\eta$ in first acceptance funds changes in many disjoint intervals, each gaining $\eta$ second hits.
+We first give the two tools used here and in \apref{app:coef}.
+
+\subsection{Which distributions can be selected?}
+
+For $K$ independent draws from a law $\mu$, the chance of seeing at least one point in a set of mass $q$ is $f_K(q)=1-(1-q)^K$.
+Define its supporting-line intercept
+\[
+ H_K^*(\lambda)=\max_{0\le q\le1}\{f_K(q)-\lambda q\}
+ =1-\lambda+(K-1)(\lambda/K)^{K/(K-1)}\quad(0\le\lambda\le K,\ K>1).
+\]
+It is zero above $K$ and $H_1^*(\lambda)=(1-\lambda)_+$.
+
+\begin{lemma}[Selection with possible failure]\label{lem:select}
+A nonnegative density $Z$ relative to $\mu$ is the sublaw of a selected offer, allowing failure, if and only if
+\begin{equation}
+ \int (Z-\lambda)_+\,d\mu\le H_K^*(\lambda)\qquad(\lambda\ge0).
+ \label{eq:availability}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Equivalently $\int_E Z\,d\mu\le f_K(\mu(E))$ for every event $E$. One direction takes the supremum over $E$ and the other uses a supporting line of $f_K$.
+Necessity follows by availability.
+For sufficiency first assume $\int Z\,d\mu=1$. Order by increasing $Z$, splitting ties by an independent uniform, so $Z=g(U)$ for a nondecreasing quantile function $g$ and a uniform $U$.
+Testing upper sets yields $\int_0^u g\ge u^K$. The inequality extends across tie intervals by linearity on the left and convexity on the right.
+
+Write $h(u)=Ku^{K-1}$. Couple $(g-h)_+\,du$ and $(h-g)_+\,du$ by matching equal cumulative masses.
+The first cumulative mass is everywhere at least the second.
+The measures are atomless with disjoint carriers, so paired quantiles satisfy $u<v$ and $h(u)<g(u)\le g(v)<h(v)$ almost surely.
+The quantile maps are inverses up to null sets. Exchange $u$ and $v$ with the respective probabilities $(g(u)-h(u))/(h(v)-h(u))$ and $(h(v)-g(v))/(h(v)-h(u))$.
+The exchanged measures agree because both divide the paired discrepancy mass by the same gap.
+Leave unpaired points unchanged.
+As in \eqref{eq:g}, the largest independent mark selects density $g$.
+If $g=h$ no exchange is needed. This also covers $K=1$.
+
+For smaller mass, raise $Z$ to a constant floor giving mean one and thin the selected law back to $Z$.
+Indeed, if $Y'=\max(Y,c)$ has mean $m$, then
+\begin{equation}
+ \E(Y'-\lambda)_+=\max\{m-\lambda,\E(Y-\lambda)_+\}.
+ \label{eq:floor}
+\end{equation}
+Separate $\lambda<c$ and $\lambda\ge c$. Since $H_K^*\ge1-\lambda$, the raised density remains feasible.
+The dual identity for clipping $Y$ at a ceiling that removes mass $\ell$ is $\E(Y_{\rm clip}-\lambda)_+=[\E(Y-\lambda)_+-\ell]_+$.
+\end{proof}
+
+\subsection{A common optimization over thresholds}\label{app:packing}
+
+Let $a(x)\in[0,K]$, $0\le J_x(\lambda)\le a(x)$ and $V(\lambda)\ge0$ for $0\le\lambda\le K$.
+Assume $J_x$ is measurable in $x$, continuous in $\lambda$ and unimodal in $\lambda$.
+Call $\lambda$ a \emph{price} in the next two proofs. It indexes a constraint on a density, independently of hardware cost.
+
+\begin{lemma}[Sets of prices]\label{lem:prices}
+The minimum of $\E\ell$ over $0\le\ell(x)\le a(x)$ subject to $\E(J_x(\lambda)-\ell)_+\le V(\lambda)$ for every $\lambda$ equals
+\begin{equation}
+ \sup_{\substack{U\subset[0,K]\\ U\ {\rm finite}}}
+ \left\{\E\max_{\lambda\in U}J_x(\lambda)-\sum_{\lambda\in U}V(\lambda)\right\}.
+ \label{eq:packing}
+\end{equation}
+The empty set has value zero.
+\end{lemma}
+\begin{proof}
+The order interval for $\ell$ is weakly compact in $L^2$. Each constraint is convex and norm continuous, hence weakly closed, and $\ell=a$ is feasible. The minimum exists and is the supremum of the minima on finite price lists by the finite intersection property.
+
+For a finite list $\lambda_j$ use nonnegative multipliers $\theta_j$.
+There is no duality gap even without strict feasibility. The upward closure of attainable objective and constraint residual vectors is convex and closed by weak compactness and lower semicontinuity.
+Strictly separate it from any point with zero residuals and objective below the minimum.
+The separating normal is nonnegative and its objective component is positive by feasibility. Normalize it to one.
+Pointwise minimization over $\ell$ now gives the dual objective
+\[
+ \E\int_0^{a(x)}\min\left(1,\sum_{j:J_x(\lambda_j)>u}\theta_j\right)du
+ -\sum_j\theta_j V(\lambda_j).
+\]
+Indeed the sum decreases with height $u$, so a minimizing cutoff pays one below the cutoff and the sum above it.
+
+Arrange segments of lengths $\theta_j$ consecutively in increasing price order and select the segments hit by an integer lattice shifted by a single uniform in $[0,1]$.
+For each $x,u$ the eligible prices form a consecutive block by unimodality. Its probability of being hit is its length capped at one.
+Thus the integral is the expected maximum of the selected utilities. Charging a price only once costs at most $\theta_j V(\lambda_j)$ in expectation.
+Conversely any set gives zero-one multipliers. This proves \eqref{eq:packing}.
+\end{proof}
+
+\subsection{Representing a tree and restoring the first marginal}
+
+Regard one offer as a marked object $(x,T')$ with law $\mu(dx,dT')=Q(dx)\nu_x(dT')$, where $T'$ is its whole subtree.
+Let $R=dP/dQ$ and $H^*=H_K^*$. Any rule induces a density $Z$ under $\mu$ for the retained mark and conditional probabilities of the retained suffix given that mark.
+By Lemma~\ref{lem:select}, $Z$ satisfies \eqref{eq:availability} and $0\le Z\le K$.
+By \eqref{eq:fresh}, $a(x)=\E[Z\mid x]\le R(x)$.
+Conversely these conditions give the first selection. Any conditional suffix choices satisfying \eqref{eq:fresh} are then implementable by residual corrections.
+This representation permits the original choice to have depended on every mark.
+
+Optima exist. At each realized finite tree a randomized choice is a probability vector on possible offered prefixes, assigning zero to unavailable paths.
+These vectors of functions lie in a finite product of weak-star compact unit balls of $L^\infty$ of the tree law.
+Normalization, nonnegativity, availability, \eqref{eq:fresh} and prescribed first mass are closed by integration against measurable tests.
+The objective is continuous. Thinning a first-only optimum gives feasibility throughout $[0,\bs]$.
+
+Suppose $\int Z\,d\mu=\bs-\eta$. We will replace it by $Z'$ of mass $\bs$, with $a(x)\le\E[Z'\mid x]\le R(x)$.
+Let $D$ be the minimum mass $\int(Z-Z')_+\,d\mu$ that must be removed. Define
+\begin{align}
+ B_x(\lambda)&=\E[(Z-\lambda)_+\mid x],\qquad
+ J_x(\lambda)=[B_x(\lambda)-(R(x)-\lambda)_+]_+,\nonumber\\
+ V(\lambda)&=H^*(\lambda)-\bs+\E_Q\min(R,\lambda).
+ \label{eq:project}
+\end{align}
+Here $J_x$ is 1-Lipschitz, increases weakly to $R(x)$ and decreases weakly thereafter. Also $J_x\le a(x)$ and $V\ge0$, the latter by applying \eqref{eq:availability} to a first optimum.
+
+\paragraph{Why \eqref{eq:packing} equals $D$.}
+If conditional removal is at most $\ell(x)$, then
+\[
+ \E[\min(Z',\lambda)\mid x]\le
+ \min\{\lambda,R-(B_x(\lambda)-\ell)_+\}=\min(R,\lambda)-(J_x(\lambda)-\ell)_+.
+\]
+Integration, the mass of $Z'$ and \eqref{eq:availability} give the constraints of Lemma~\ref{lem:prices}.
+Conversely, clip $Z$ conditionally to $Z_0$ of mean $a-\ell$.
+Let $c_x^-\le c_x^+$ be floors raising this conditional mean to $a$ and $R$, respectively.
+Set
+\[
+ Z'=\max\{Z_0,\clip(v,c_x^-,c_x^+)\}
+\]
+with $v$ chosen to give total mass $\bs$. Such thresholds exist by continuity and monotone convergence. The smallest qualifying thresholds are measurable.
+
+\Needspace{5\baselineskip}
+\noindent For $\lambda\ge v$, \eqref{eq:floor} bounds the conditional excess by $\max\{(B_x-\ell)_+,(a-\lambda)_+\}\le B_x$.
+For $\lambda\le v$ the preceding bound on the conditional truncated mean holds with equality, by separating $c_x^+\le\lambda$ and $c_x^+>\lambda$.
+Thus \eqref{eq:availability} holds, also above $K$ where $J_x=0$.
+At most $\ell$ was removed conditionally. Lemma~\ref{lem:prices} applies.
+
+\paragraph{The unique contact.}
+Set $B_1(\lambda)=\E_Q(R-\lambda)_+$, so $V=H^*+1-\bs-B_1$.
+For $E=\{R>\lambda\}$,
+\[
+ B_1(\lambda)-H^*(\lambda)\le P(E)-f_K(Q(E))\le1-\bs .
+\]
+Equality requires the unique maximizing axial threshold $\beta=\Phi^{-1}(\us)$ in \eqref{eq:miss}.
+At $t=K\Phi(\beta)^{K-1}$ the tangent to $f_K$ gives equality.
+Thus $V$ vanishes only at $t$ on $[0,K]$. With $f$ the lognormal density of $R$ under $Q$, Taylor expansion gives
+\begin{equation}
+ V(t+x)=\nu x^2+O(|x|^3),\qquad
+ 2\nu=\frac{1}{K(K-1)\Phi(\beta)^{K-2}}-f(t)>0,\qquad f(t)=\frac{\phi(\beta)}{d_1t}.
+ \label{eq:curv}
+\end{equation}
+The sign is the positive derivative of $\log(r/h)$ in normal coordinates at the upper crossing.
+
+\subsection{Upper bound and repair of later prefixes}
+
+At any single price, $\E_Q J_x(\lambda)-V(\lambda)\le\eta$.
+Indeed $\min(R,\lambda)-J_x(\lambda)\ge\E[\min(Z,\lambda)\mid x]$, and \eqref{eq:availability} bounds the excess.
+In any finite set of nonnegative value in \eqref{eq:packing}, remove prices whose deletion does not decrease the value.
+Every remaining price has marginal utility strictly greater than its cost.
+Their total cost is at most $\E a\le1$, so only boundedly many lie outside a fixed neighborhood of $t$.
+
+On either side group the remaining prices into bands at distances $[r,2r)$ with $r=2^j\sqrt{\eta}$, $j\ge0$.
+Within one band, a price other than its first or last can improve the maximum only for $R$ between the neighboring prices. By the Lipschitz property its marginal utility is at most $r$ there.
+At most one deletion can incur positive loss at a given $x$. Thus the sum of interior marginal utilities is at most $r$ times the probability of $R$ in the band, or $O(r^2)$.
+By \eqref{eq:curv} each costs at least a constant times $r^2$, giving a bounded count per band.
+In $|\lambda-t|<\sqrt\eta$, keeping only the extremes loses $O(\eta)$ by the same argument.
+There are now $O(\log(1/\eta))$ prices, each contributing at most $\eta$ by the single-price inequality and subadditivity of the maximum.
+This proves $D=O(\eta\log(1/\eta))$.
+
+Keep the old responses on the common density $\min(Z,Z')$, giving tentative prefix measures $M_j\le X_j$ with at most $D$ mass lost at each depth.
+Let $X'_1$ be the new first marginal, which dominates $X_1$.
+Recursively take $X'_j=M_j\wedge(X'_{j-1}P_j)$, where the meet uses the smaller density relative to the sum. From \eqref{eq:fresh},
+\[
+ \|(X_j-X'_j)_+\|\le D+\|(X_{j-1}-X'_{j-1})_+\|\le(j-1)D ,
+\]
+where the norm is total mass. These choices can be realized together.
+Work backwards from the deepest tentative paths, thinning to $X'_n$. At each depth $j\ge2$ the projection already retained from deeper paths is at most $X'_j$.
+Fill the difference by thinning the remaining tentative paths reaching $j$, ending them there. This is possible since $X'_j\le M_j$.
+Retain the first state on all of $Z'$ and use fresh corrections. Summing over a fixed number of depths gives the upper bound.
+
+\subsection{Lower bound by reallocating first-only stops}
+
+Now take any rule at $\bs$. Equality holds throughout
+\[
+ H^*(t)\ge\int(Z-t)_+\,d\mu\ge\E_Q(a-t)_+
+ \ge\bs-\E_Q\min(R,t)=H^*(t).
+\]
+Hence $a=R$ and $Z\le t$ on $R<t$, while $Z\ge t$ on $R>t$.
+Also $(H^*)'(t)=-Q(R>t)$. Using \eqref{eq:availability} at $t-2u$, subtract the contribution on $R>t$ to obtain
+\[
+ u\mu\{R<t,Z\ge t-u\}\le H^*(t-2u)-H^*(t)-2uQ(R>t)=O(u^2).
+\]
+All bounds here are uniform over starting rules.
+
+\paragraph{A supply of stops.}
+Continuity at the point in \thmref{thm:trade} gives constants $0<d_-<d_+$ and $c_0,s_0>0$ such that
+\[
+ D_s=\{t-s<R<t-s/2,\ d_-\le d_2(x)\le d_+\},\qquad Q(D_s)\ge c_0s
+ \quad(0<s\le s_0).
+\]
+A neighborhood of the point contains a product of an axial interval with a perpendicular ball in whitened coordinates. The axial likelihood has nonzero derivative there.
+Take $s_0$ small enough that $R\ge t/2$.
+For each such $x$ choose a conditional upper axial tail $B_x$ of fixed proposal mass $p_0>0$ so far out that $aP_x\ge(KL+1)Q_x$ on it. This is uniform since $d_2\in[d_-,d_+]$.
+
+The second retained sublaw per unit $Q(dx)$ is at most $KLQ_x$ by $Z\le K$ and the union bound over $L$ slots.
+Therefore the density $F$ of marks stopping after one hit satisfies $\E[F\mid x]\ge p_0$ on $D_s$.
+Since $F\le K$ and $\E[t-Z\mid x]=t-R\le s$, for $C>2K/p_0$ we have
+\[
+ f_s(x)=\E[F\ind\{Z\ge t-Cs\}\mid x]\ge p_0/2 .
+\]
+
+\paragraph{Reallocate within a band.}
+Let $U_s$ consist of marks in $D_s$ whose first second-level offer lies in $B_x$ and whose $Z\le t-\kappa s$.
+The preceding $O(u^2)$ bound gives $\mu(U_s)\ge c_0p_0s/2$ for sufficiently small fixed $\kappa>0$.
+On this band add and remove the densities
+\[
+ I_s=\frac{\eta}{\mu(U_s)}\ind_{U_s},\qquad
+ N_s=\frac{\E[I_s\mid x]}{f_s(x)}F\ind\{Z\ge t-Cs\},
+\]
+and take both zero elsewhere. Their conditional means match, each integrates to $\eta$, and both are $O(\eta/s)$.
+Restrict to $s\ge A\sqrt{\eta}$ with fixed $A$ large. Then $I_s\le\min(1,\kappa s/2)$, $N_s\le s$ and $N_s\le F$.
+Remove $N_s$ from first-only stops and add $I_s$ as responses retaining the designated second offer and stopping there.
+The first marginal is unchanged. The added second mass is at most $Q_x$ on $B_x$, so the spare mass there guarantees \eqref{eq:fresh}. No deeper mass is removed.
+
+\paragraph{Pay once for many bands.}
+The change to $Z-N_s+I_s$ can increase the excess in \eqref{eq:availability} by at most $\eta$, and only for prices in
+\[
+ [t-(C+1)s,\ t-\kappa s/2].
+\]
+Below that interval removal saves its full integral before any addition. Above it all additions are invisible.
+Choose $s=s_0 q^j$ for $0<q<\kappa/(4(C+1))$, stopping before $s<A\sqrt\eta$.
+The state bands and price intervals are both disjoint.
+Their number is $\log(1/\eta)/(2\log(1/q))+O(1)$.
+
+Finally multiply every retained response on $R>t$ by $1-\eta/M_0$, where $M_0=\int_{\{R>t\}}Z\,d\mu\ge tQ(R>t)>0$.
+This costs exactly $\eta$ first hits and at most $\eta$ hits at each later depth.
+It preserves \eqref{eq:fresh} by scaling all prefix measures there together.
+On this region the new density is at least $t-O(\eta)$, above every affected price for small $\eta$.
+The reduction therefore saves the full $\eta$ simultaneously at each of those prices. Availability holds everywhere.
+Each band has gained $\eta$ second hits, and deeper losses total $O(\eta)$ for fixed depth and weights.
+Together with the upper bound this proves \eqref{eq:trade}, including the weighted version.

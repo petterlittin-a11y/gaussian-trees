@@ -1,0 +1,130 @@
+\phantomsection\pdfbookmark[1]{Appendix guide}{appguide}
+\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+\textbf{Where to find a result} & \textbf{Main text} & \textbf{Page}\\
+\midrule
+\hyperref[app:lists]{A\quad Rank comparisons and the correction sampler} & Sections~\ref{sec:pair}, \ref{sec:crossing} & \pageref{app:lists}\\
+\hyperref[app:proof]{B\quad Proof for arbitrary finite depth} & Theorem~\ref{thm:trade} & \pageref{app:proof}\\
+\hyperref[app:coef]{C\quad Two-step optimum and leading coefficient} & Theorem~\ref{thm:trade} & \pageref{app:coef}\\
+\hyperref[app:numerics]{D\quad Integer budgets and frontier enclosures} & Figures~\ref{fig:rule}, \ref{fig:frontier} & \pageref{app:numerics}\\
+\hyperref[app:costs]{E\quad Bounds for paths and simultaneous requests} & Sections~\ref{sec:pricing}, \ref{sec:load} & \pageref{app:costs}\\
+\hyperref[app:protocol]{F\quad Data, models, timing and numerical checks} & Section~\ref{sec:exp} & \pageref{app:protocol}\\
+\bottomrule
+\end{tabular*}\par
+
+\medskip
+\section{One-step comparisons and correction cost}\label{app:lists}
+
+\subsection{Locating the upper crossing}\label{app:hazard}
+
+Use $b=\us$, $\beta=\Phi^{-1}(b)$ and $M(z)=\phi(z)/\barPhi(z)$ with $\barPhi=1-\Phi$.
+The mean and variance of a standard normal truncated below $z$ give $M(z)>z$ and $0<M'(z)=M(z)(M(z)-z)<1$.
+In particular $\log\Phi$ and $\log\barPhi$ are strictly concave.
+
+We will use
+\begin{equation}
+ b>1-\frac{1}{4(K-1)},\qquad b^{K-1}>\frac34,\qquad M(\beta)>1.2 .
+ \label{eq:haz}
+\end{equation}
+Put $u=1-1/(4(K-1))$ and $z=\Phi^{-1}(u)$.
+For $K=2$, $3$--$4$, $5$--$8$ and $K\ge9$, respectively, $z$ exceeds $0.65,1.14,1.5,1.8$ and the hazards there exceed $1.2,1.6,1.9,2.15$.
+In each case $M(z)>(16/3)\phi(0)(1-1/K)$.
+Since $u^{K-1}\ge3/4$, this gives $h(u)\phi(z)>\phi(0)\ge\phi(z-d)$, hence $u<b$. This proves \eqref{eq:haz}.
+The decimal inequalities in this section follow by integrating the Taylor series for $e^{-x^2/2}$ from zero, bounding the remainder by the next term once terms decrease. Through degree 31 in $x^2/2$ suffices for the displayed comparisons.
+
+\subsection{Proof of Proposition~\ref{prop:rank}}
+
+\paragraph{Rank envelope.}
+For $u\le1/2$, the average rank density is one and $r\le1$.
+For $u\ge1-1/K$, a binomial mode is $K-1$, so $h$ is the largest rank density.
+We show that $\phi(z)\max_j h_j(u)\ge\phi(0)$ on $[1/2,1-1/K]$.
+This implies $\max_j h_j\ge r$ there, in particular $h\ge r$ at the right endpoint.
+The crossing structure now yields the asserted envelope on the entire interval $(0,1)$.
+
+The modal rank is constant between successive $m/K$. There the logarithm of its density times $\phi(z)$ is concave in $z$, so only endpoints need checking.
+At $1/2$ use averaging. At $u=m/K$ put $s=K-m$.
+The modal density equals $K\Prb\{\Bin(K,s/K)=s\}$ by the binomial identity.
+Concavity of $\phi(\Phi^{-1}(u))$ gives $\phi(z)\ge2(s/K)\phi(0)$.
+For $2\le s\le K/2$, the factorial inequalities of \citet{robbins1955} imply
+\[
+ \Prb\{\Bin(K,s/K)=s\}
+ \ge \sqrt{\frac{K}{2\pi s(K-s)}}\exp\left(-\frac{1}{12s}-\frac{1}{12(K-s)}\right)
+ \ge \frac{e^{-1/12}}{\sqrt{2\pi s}}>\frac1{2s}.
+\]
+For $s=1$ and $K\ge3$, $z>0.425$ and $K\phi(z)(1-1/K)^{K-1}\ge M(0.425)/e>\phi(0)$. For $K=2$ this endpoint is $1/2$.
+The strict gap for fixed mixtures was proved in \secref{sec:pair}.
+
+\paragraph{Sequential rejection.}
+Let $m(\lambda)=\int_0^1\min(r,\lambda)\,du$ and $\lambda_0=0$.
+D-GRS fills the residual up to the mass remaining at each trial, so $\lambda_{j+1}=\lambda_j+1-m(\lambda_j)$ and the cumulative hit density is $\min(r,\lambda_j)$ after $j$ trials \citep{bullo2026dgrs}.
+We show $\lambda_K<c:=h(b)$.
+
+Otherwise the nonincreasing increments imply $\lambda_j\ge jc/K$, with $\lambda_j\ge1$ for $j\ge1$.
+For $1\le\lambda\le c$ put $z_\lambda=d/2+\log(\lambda)/d$ and $p_\lambda=\barPhi(z_\lambda)$.
+Since $d-z_\lambda\le z_\lambda$ and $\phi(d-z_\lambda)=\lambda\phi(z_\lambda)$, monotonicity of $M$ gives
+\[
+ m(\lambda)=\Phi(z_\lambda-d)+\lambda p_\lambda\ge2\lambda p_\lambda,\qquad
+ -\frac{d\log p_\lambda}{d\log\lambda}=\frac{M(z_\lambda)}d\ge\frac12.
+\]
+Thus $p_\lambda\ge(1-b)\sqrt{c/\lambda}$.
+Apply this at $\min(\lambda_j,c)$ to obtain $m(\lambda_j)\ge2c(1-b)\sqrt{j/K}$.
+The average of $\sqrt{j/K}$ over $1\le j<K$ is at least $2/3$ by Jensen's inequality applied to the $K-1$ uniform order statistics with means $j/K$.
+By \eqref{eq:haz},
+\[
+ K-\lambda_K=\sum_{j=1}^{K-1}m(\lambda_j)\ge\tfrac43 c(1-b)(K-1)>K(1-b)(K-1)\ge K-c.
+\]
+This contradiction proves the claim, since $h$ increases above $b$.
+
+\subsection{The initial ordering in Proposition~\ref{prop:cross}}
+
+Write $k=K$. The claim is immediate when $g\ge r$ or $d=0$.
+Otherwise $u>b$, $g=ku^{k-1}$, $r>g>1$.
+Put $w=1-u$. From \eqref{eq:haz}, $(k-1)w<1/4$ and $rw=\phi(z-d)/M(z)<1/3$, so $(2r+k-1)w<1$.
+For $0<x<1$, convexity in $j$ gives $(1-x)^j\le1-(j/k)f_k(x)$ for $0\le j<k$.
+Sum and rearrange to obtain $\psi_k(x)\le k/(1+(k-1)x/2)$. Hence
+\[
+ g\ge k(1-(k-1)w)>\frac{k}{1+(k-1)/(2r)}\ge\psi_k(1/r).
+\]
+This proves the first-edge inequality in \eqref{eq:cross}. The common prefix preserves it.
+
+\subsection{Sampling the correction without an inverse search}\label{app:residual}
+
+Define $X=(\log K)/d+d/2$, $\mu=X-d$, $c=\max(1,\mu)$ and $C=\log(4/3)$.
+The missing axial density is
+\[
+ k(y)=\phi(y-d)(1-e^{-G(y)})\ind\{y>\beta\},
+ \qquad G(y)=d(y-X)-(K-1)\log\Phi(y).
+\]
+Test $y>\beta$ using $G(y)>0$ and $A(\Phi(y))<0$.
+For $y\ge X$ the test holds.
+If $\mu<0$, propose from $N(d,1)$ and accept above $\beta$ with probability $1-e^{-G(y)}$.
+Since $d>\sqrt{2\log K}>1$, success probability exceeds $\int_{1/2}^1\phi(s)(1-e^{-s})\,ds>1/40$.
+
+For $\mu\ge0$ we need an explicit lower bracket. Let $\Delta=X-\beta=-(K-1)\log(b)/d$.
+By \eqref{eq:haz} and $\phi(\beta-d)=Kb^{K-1}\phi(\beta)$,
+\[
+ \Delta\le C/d,\qquad
+ \Delta\le \frac{(K-1)(1-b)}{db}
+ \le \frac{4(K-1)}{3Kb}\frac{\phi(\beta-d)}{dM(\beta)}.
+\]
+Now $dM(\beta)>d\beta\ge\log K-C+d^2/2$.
+Use $(K-1)/(Kb)<2/3$ at $K=2$ and $<1$ for $K\ge3$ to get $\Delta<2.2\phi(\beta-d)<0.88$.
+Since $\sup_x x\phi(x)<1/4$, $\mu\Delta=\Delta(\beta-d)+\Delta^2<1.5$. Thus $c\Delta<1.5$.
+Set $a_0=X-\min(1.5/c,C/d)$, $a=\max\{a_0,X+(K-1)\log\Phi(a_0)/d\}$ and $\ell=X-a$.
+Then $a_0\le\beta$ and $a\le\beta$ by the equation for $\beta$ and monotonicity, with $c\ell\le1.5$.
+
+Propose $y=a+t$. If $d\le c$, take $t$ to be the sum of two independent rate-$c$ exponentials and set $D(t)=dt$. Otherwise use one such exponential and $D(t)=1$.
+Reject below $\beta$ and above it accept with probability
+\[
+ \exp\left(-\tfrac12(t-\ell-(c-\mu))^2\right)\frac{1-e^{-G(y)}}{D(t)}.
+\]
+This is at most one because $G'\le d$ and $G(\beta)=0$.
+Completing the square gives the envelope $\phi(\mu)\exp(c\ell+(c-\mu)^2/2)e^{-ct}D(t)$.
+Its integral is $\phi(\mu)\exp(c\ell+(c-\mu)^2/2)\min(1,d/c)/c$.
+On $y\ge X$ use $s=c(y-X)$, $G(y)\ge d(y-X)$ and concavity of $1-e^{-v}$ to lower-bound the residual mass by
+\[
+ \frac{\phi(\mu)}c\min(1,d/c)\int_0^\infty e^{-s-s^2/2}(1-e^{-s})\,ds .
+\]
+The integral equals $1/M(1)-1/M(2)>0.2$. The exponential in the envelope mass is at most $e^2<8$.
+Success therefore exceeds $1/40$ per independent trial. Conditional on rejection, the expected trial count is below 40 and the chance of exceeding $j$ trials is at most $(39/40)^j$.
+The perpendicular coordinate is left unchanged.

@@ -1,0 +1,110 @@
+\section{The cost of maximizing first acceptance}\label{sec:frontier}
+
+A call evaluates the target on all nodes of a draft tree of depth $n$. The verifier retains a prefix along one branch and emits one additional state, either a correction or a fresh draw at a leaf.
+We require \emph{fresh completion} \citep{block,soen2026}. Extending this output with fresh target transitions must recover the target trajectory law after averaging over the proposals and verifier randomness.
+
+Let $b_j$ be the probability of retaining at least $j$ proposed states.
+A call advances by one plus the retained length, up to the external horizon.
+Its mean retained length is $\sum_{j=1}^n b_j$. An improvement at the first edge can be outweighed by small losses at several later edges.
+
+\subsection{An example with two branches}
+
+Take two independent branches of two steps each. All four offers are independent standard normals.
+The target steps are independent $N(d_1,1)$ and $N(d_2,1)$, with $d_2=1$.
+Any verifier that commits to a branch using only the two first offers and independent randomness still faces a standard normal second proposal.
+The sublaw retained at step two is dominated by both that proposal and its target.
+Even granting step one for free, this limits mean length to
+\begin{equation}
+ b_1+b_2\le 1+2\Phi(-1/2)<1.6171.
+ \label{eq:early}
+\end{equation}
+
+At $d_1=1/4$, Pair accepts the first edge with probability $0.9997$.
+Merge inspects both continuations before choosing. Its first acceptance falls to $0.9741$, yet it retains more than $1.6802$ states on average.
+The same comparison can reverse when the first step gets harder.
+
+\begin{center}
+\small
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Pair then block verification}&\multicolumn{3}{c}{Merge}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$d_1$ & $b_1$ & $b_2$ & Mean length & $b_1$ & $b_2$ & Mean length\\
+\midrule
+$1/4$ & .9997 & .6170 & 1.6167 & .9741 & .7261 & \textbf{1.7002}\\
+$1$ & .7920 & .5378 & \textbf{1.3298} & .7440 & .5577 & 1.3017\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent
+The entries are numerical integrals of the conditional probabilities in \secref{sec:crossing}.
+Merge keeps more second edges in both examples. Only in the first does this compensate for the lost first edges.
+
+\Needspace{10\baselineskip}
+\paragraph{A bound independent of quadrature.}
+For $Y_i\sim P_i$ set $L_i=(dQ_i/dP_i)(Y_i)$, $A_i=\min(1,L_i)$ and $f_k(x)=1-(1-x)^k$.
+The Merge recursion in \thmref{thm:merge} gives conditional probabilities $f_2(A_1)$ and $f_2(\min(1,L_1 A_2))\ge f_2(A_1 A_2)$.
+Writing $Y_i=d_i+Z_i$ with $Z_i$ standard normal gives $L_i=\exp(-d_i Z_i-d_i^2/2)$.
+Splitting at $Z_i=-d_i/2$ and completing the square yields
+\[
+ m_i=\E A_i=2\Phi(-d_i/2),\qquad n_i=\E A_i^2=\Phi(-d_i/2)+e^{d_i^2}\Phi(-3d_i/2).
+\]
+By independence, Merge has $b_1=2m_1-n_1$ and $b_1+b_2\ge2m_1-n_1+2m_1m_2-n_1n_2>1.6802$ at $d_1=1/4$.
+This separates Merge from rules that commit to one branch early. Could a rule with full information maximize both objectives?
+
+\Needspace{18\baselineskip}
+\subsection{The best possible tradeoff}
+
+Consider $K\ge2$ independent first offers, each accompanied by a subtree, with the same joint law across offers.
+The first proposal $Q$ and target $P$ are as in \secref{sec:pair}, with displacement $d_1>0$.
+Given first state $x$, each of $L\ge1$ second offers has a Gaussian proposal $Q_x$ sharing the nonsingular covariance of its target $P_x$. Write $d_2(x)$ for their standardized distance.
+The $L$ offers within a subtree may be dependent. Later transitions are arbitrary.
+All spaces are standard Borel and the tree has a fixed finite maximal shape.
+
+Allow the verifier to use the entire realization and the laws of unobserved subtrees. Define
+\[
+ \V(b)=\max_{\text{exact rules with }b_1=b}\sum_{j=1}^n b_j,\qquad
+ \bs=1-\delta_K(d_1),\qquad t=K\us^{K-1}.
+\]
+Here $t$ is the likelihood ratio $dP/dQ$ at the upper density crossing of the first transition.
+
+\begin{theorem}[Loss of first acceptance and gain in length]\label{thm:trade}
+Suppose $d_2$ is continuous and strictly positive at one point of the hyperplane $\{dP/dQ=t\}$. For every fixed finite $n\ge2$, as $\eta\downarrow0$,
+\begin{equation}
+ \V(\bs-\eta)-\V(\bs)=\Theta\big(\eta\log(1/\eta)\big).
+ \label{eq:trade}
+\end{equation}
+The order also holds for fixed nonnegative depth weights with positive second weight.
+If $n=2$ and the second offers are conditionally independent with constant $d_2>0$, the gain is $(\eta/s)\log(1/\eta)+O(\eta)$ for $s>0$ given in \eqref{eq:coef}.
+\end{theorem}
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[c]{.53\linewidth}
+ \includegraphics[width=\linewidth]{gaussian_frontier.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.425\linewidth}
+\caption{\textbf{The best achievable length near maximal first acceptance.} Two branches, one child each, $d_1=d_2=1$. The band bounds the optimum at $\bs$. Each bar encloses the optimum at one prescribed loss. The line connects midpoints. All 22 bounds are deterministic (\apref{app:numerics}).}
+\label{fig:frontier}
+\end{minipage}
+\end{figure}
+
+Thus no length maximizer attains $\bs$ under the stated condition, even with all descendants available.
+The absolute gain tends to zero. Its ratio to the sacrificed first acceptance diverges.
+For example, in \figref{fig:frontier} the gain at $\eta=0.001$ lies in $[0.000663,0.000864]$ steps.
+The gain comes from reallocating probability between branches. Simply discarding an accepted step cannot achieve it.
+The mismatch assumption matters. If $n=2$ and $d_2\equiv0$, one can always keep the next offer and $\V(b)=2b$.
+
+\paragraph{How the two comparisons fit together.}
+At $d_1=d_2=1$, Pair reaches $\bs$ and retains 1.3298 states on average.
+The band in \figref{fig:frontier} is higher, near 1.377, because it optimizes over every exact rule at that same $\bs$.
+An unrestricted rule can use the continuations when choosing between first offers.
+The theorem says that even the best such rule can gain further length by accepting fewer first edges.
+
+\paragraph{Why a logarithm appears.}
+At $\bs$ all offers needed above the critical threshold are already committed.
+The slack in the constraints on the selected distribution grows quadratically with distance from that threshold.
+Releasing probability mass $\eta$ allows a gain of order $\eta$ in each of a sequence of disjoint bands.
+The bands shrink geometrically down to distances of order $\sqrt{\eta}$, giving order $\log(1/\eta)$ bands.
+\apref{app:proof} constructs this reallocation and proves a matching upper bound by restoring any nearly optimal first selection to the endpoint.
+\apref{app:coef} derives the two-step coefficient.

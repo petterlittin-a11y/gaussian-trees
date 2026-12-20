@@ -1,0 +1,191 @@
+\section{The exact two-step coefficient}\label{app:coef}
+
+Here $n=2$, the $L$ second offers are conditionally independent and $d_2>0$ is constant.
+Means, covariance and direction can depend on $x$.
+We first express the maximum second retention $T_2(b)$ at first retention $b$ using Lemma~\ref{lem:prices}.
+We then count the active prices as $b$ approaches $\bs$.
+
+\subsection{Reducing each second list to one offer}
+
+For $L=1$ let $G_x=Q_x$. Otherwise use the second-step coordinates $F,H,r,h$ of \secref{sec:pair} with $K=L,d=d_2$.
+Let $\tau$ maximize $H/F$ in the interior and $c=H(\tau)/F(\tau)>1$.
+In normal coordinates the log derivative of $H/F$ is $L M(-z)-M(d_2-z)$.
+The ratio $M(d_2-z)/M(-z)$ increases from one to infinity since its log derivative is $d_2+M(-z)-M(d_2-z)>0$ by $M'<1$ and $M(x)\sim x$ as $x\to\infty$.
+At $\tau$, $cr=h$. Since $H/F$ is decreasing at the upper crossing, $\tau$ precedes it.
+
+Choose $G_x$ with quantile CDF $cF$ up to $\tau$ and $H$ thereafter.
+Its density is nondecreasing and its CDF dominates $H$, so the exchange in Lemma~\ref{lem:select} implements it.
+The ratio $dG_x/dP_x$ is constant $c$ up to $\tau$ and then strictly decreases to zero, by the two crossings of $cr/h$.
+Write $W=(dP_x/dG_x)(Y)$ for $Y\sim G_x$. Its law is independent of $x$ and $\E W=1$.
+For $a,\lambda\ge0$ set
+\begin{align}
+ B(a,\lambda)&=\E(aW-\lambda)_+
+       =\sup_E\{aP_x(E)-\lambda f_L(Q_x(E))\},\nonumber\\
+ J(a,\lambda)&=B(a,\lambda)-(a-\lambda)_+ .
+ \label{eq:utility}
+\end{align}
+The right side is bounded above by the expectation since $G_x(E)\le f_L(Q_x(E))$.
+Equality follows by taking the positive set of $a\,dP_x-\lambda\,dG_x$, an upper interval beyond the contact, the full set or the empty set.
+On each such set $G_x(E)=f_L(Q_x(E))$. A tied plateau may be omitted.
+The gap $J$ lies in $[0,\min(a,\lambda)]$ and is 1-Lipschitz in each argument by its one-sided slopes. As a function of price it rises to $a$ and then falls.
+
+\subsection{The optimal second retention}
+
+Let $a(x)Q(dx)$ be the retained first sublaw, $0\le a\le R$, $\E_Q a=b$.
+Write $\ell(x)Q(dx)$ for the first-only stops with $0\le\ell\le a$.
+Feasibility is equivalent to
+\begin{equation}
+ \E_Q\max\{(a-\lambda)_+,B(a,\lambda)-\ell\}\le H^*(\lambda)\qquad(\lambda\ge0).
+ \label{eq:cut}
+\end{equation}
+
+\paragraph{Necessity.}
+At each $x$ request either a first retention, both retentions with the second in a set $E_x$, or nothing.
+The required masses per unit $Q$ for the first two options are $a$ and at least $aP_x(E_x)-\ell$, by \eqref{eq:fresh}.
+Their probabilities of availability within one marked offer are one and $f_L(Q_x(E_x))$.
+If the chosen availability integrates to $q$, the total credited mass is at most $f_K(q)\le H^*(\lambda)+\lambda q$.
+Subtract $\lambda q$ and optimize pointwise using \eqref{eq:utility}.
+Countably many rational axial cutoffs suffice for measurable approximations.
+
+\paragraph{Sufficiency.}
+Independently preselect the second candidate with law $G_x$ in each subtree, giving $K$ independent pairs with law $Q(dx)G_x(dy)$.
+Conditionally clip $aW$ to a density $F_0$ of mean $a-\ell$, then raise its floor to a density $F_1$ of mean $a$.
+By \eqref{eq:floor} and the clipping identity, the conditional excess of $F_1$ is the integrand of \eqref{eq:cut}.
+Thus Lemma~\ref{lem:select} realizes $F_1$ as a first selection with possible failure.
+Retain its second state with probability $F_0/F_1$ where defined.
+The first and second residuals are $P-aQ$ and $aP_x-F_0G_x$, with the correct masses.
+Consequently \eqref{eq:fresh} supplies the required completion.
+
+\paragraph{An optimal first density.}
+Choose $\alpha_b=\min(R,C_b)$ of mean $b$ for $0<b\le\bs$.
+For any feasible $a$,
+$\E(a-\lambda)_+\ge[b-\E\min(R,\lambda)]_+=\E(\alpha_b-\lambda)_+$.
+In particular $\alpha_b\le K$.
+To transfer the same loss to this density, couple the equal masses $(\alpha_b-a)_+dQ$ and $(a-\alpha_b)_+dQ$.
+For each matched pair $x,y$ we have $a(x)<\alpha_b(x)\le C_b=\alpha_b(y)<a(y)$.
+Exchange probability mass equal to the coupled mass divided by $a(y)-a(x)$.
+The denominator dominates each discrepancy, so the exchange uses at most the available probability, leaving the rest in place.
+Hence $\law(X')=Q$ and $\E[a(X')\mid X]=\alpha_b(X)$ for $X\sim Q$.
+Replace $\ell$ by $\E[\ell(X')\mid X]$ and apply conditional Jensen to the jointly convex integrand of \eqref{eq:cut}. Constancy of the law of $W$ is used here.
+
+Put $V_b(\lambda)=H^*(\lambda)-\E(\alpha_b-\lambda)_+$.
+The constraints reduce to $\E\big[(J(\alpha_b,\lambda)-\ell)_+\big]\le V_b(\lambda)$.
+Prices above $K$ are redundant since $B$ decreases and $\alpha_b\le K$.
+Thus Lemma~\ref{lem:prices} gives
+\begin{equation}
+ T_2(b)=b-D_b,\quad
+ D_b=\sup_{U\subset[0,K]\ {\rm finite}}
+ \left\{\E\max_{\lambda\in U}J(\alpha_b,\lambda)-\sum_{\lambda\in U}V_b(\lambda)\right\}.
+ \label{eq:two}
+\end{equation}
+Here $D_b$ denotes the least first-only mass at prescribed $b$, distinct from path survival in \eqref{eq:path}.
+For $b=0$ both retentions vanish.
+
+\subsection{Why the optimal prices accumulate}
+
+Set $q_-=\Prb(W<1)$ and $q_+=\Prb(W>1)$. For $L=1$, $q_-=\Phi(d_2/2)$. For $L>1$ it is $\Phi(\beta_2)^L$ at the second upper crossing $\beta_2$ in normal coordinates.
+Both probabilities are positive and sum to one. The law of $W$ has a smooth density near one by the nonzero derivative at the upper crossing. The plateau atom at $1/c$ for $L>1$ lies below one.
+With $\nu$ and $f(t)$ from \eqref{eq:curv} set
+\begin{equation}
+ \tau_0=\frac{f(t)q_-q_+}{2},\qquad
+ s=\operatorname{arcosh}\left(1+\frac{\nu}{2\tau_0}\right)
+ =\operatorname{arcosh}\left(1+
+ \frac{d_1\Phi(\beta)/((K-1)\phi(\beta))-1}{2q_-q_+}\right)>0 .
+ \label{eq:coef}
+\end{equation}
+
+Abbreviate $b=\bs-\eta$ and use a tilde for functions of the sacrifice, e.g., $\widetilde V_\eta=V_{\bs-\eta}$.
+Since $B_1(C_b)=1-b$, we have
+\[
+ \widetilde V_\eta(\lambda)=H^*(\lambda)-[B_1(\lambda)-1+\bs-\eta]_+ .
+\]
+At $t$, $B_1(t)=1-\bs+H^*(t)>1-\bs$.
+At $K$, $B_1(K)<1-\bs$ by $f_K(q)<Kq$ for $q>0$ and the first-list bound.
+Thus $t<C_{\bs}<K$, and $C_b\to C_{\bs}$ by strict monotonicity.
+On $[0,K)$ the only zero of $\widetilde V_0$ is $t$ by \eqref{eq:curv} and the contact argument.
+On a small fixed neighborhood of $t$,
+\[
+ \widetilde V_\eta(t+x)=\eta+\nu x^2+O(|x|^3),\qquad
+ \widetilde V_\eta'(t+x)=2\nu x+O(x^2).
+\]
+
+Allow compact price sets containing the free point $K$, interpreting nonnegative sums as suprema over finite subsums.
+Finite nets approximate utility uniformly and can only reduce cost.
+Compact sets attain the same supremum as \eqref{eq:two}. Indeed a maximizing sequence has a Hausdorff-convergent subsequence by compactness of the interval. Utility is continuous and cost is lower semicontinuous by following disjoint neighborhoods of any finite subset of the limit.
+These properties hold also as $\eta$ varies.
+At fixed prices the utility changes by at most the change in $\eta$, since the clipped densities are ordered with that difference of means. Each price cost is nondecreasing and 1-Lipschitz in $\eta$.
+Hence $\widetilde D_\eta\le\widetilde D_0+\eta$, and comparison with any finite set at zero gives $\liminf_{\eta\downarrow0}\widetilde D_\eta\ge\widetilde D_0$.
+Every limit of optimizers as $\eta\downarrow0$ is optimal at zero.
+
+For $a>0$ the unique maximum of $J(a,\cdot)$ occurs at $a$, with left and right slopes $q_-$ and $-q_+$.
+Every optimizer at zero contains $t$, since adding it is free and otherwise improves utility on a positive-mass interval around $t$.
+Prices must accumulate at $t$ from both sides.
+If there were a gap just to its left, $t$ would win on a fixed interval of $a$ slightly below $t$ by compactness and unimodality.
+Adding $t-h$ for small $h>0$ would improve utility there by at least a positive constant times $h$ by the strict negative slope near the peak, at cost $O(h^2)$. The right side is identical using the positive slope.
+
+\Needspace{10\baselineskip}
+\subsection{Counting prices to bounded error}
+
+For consecutive prices $u<v$ near $t$, only these endpoints matter for $a\in[u,v]$.
+Relative to the ideal utility $J(a,a)$, the integrated loss in the gap is
+\[
+ D(u,v)=\int_u^v f(a)\min\left\{\int_u^a\Prb(W\le y/a)\,dy,\
+              \int_a^v\Prb(W>y/a)\,dy\right\}da .
+\]
+The clipped law here is exactly $f(a)\,da$ for all small $\eta$.
+Put $r_0=\max(|u-t|,|v-t|)$. Uniformly in gap length,
+\begin{align*}
+ D(u,v)&=\tau_0(v-u)^2(1+O(r_0)),\\
+ \partial_vD&=2\tau_0(v-u)(1+O(r_0)),\qquad
+ \partial_uD=-2\tau_0(v-u)(1+O(r_0)).
+\end{align*}
+Indeed the two inner integrals are $(q_-+O(r_0))(a-u)$ and $(q_++O(r_0))(v-a)$.
+Their derivatives in $a$ are $q_-+O(r_0)$ and $-q_++O(r_0)$, so they cross once at $u+(q_++O(r_0))(v-u)$.
+Integrating and differentiating at this split gives the formulas since boundary terms cancel.
+
+Fix a small radius $r$ within the neighborhood and take any optimizer for $\eta>0$.
+Write $r>x_1>\cdots>x_M>0$ for distances from $t$ of prices to its right within this radius.
+There are finitely many since each costs at least $\eta$.
+Uniformly over optimizers, $M\to\infty$ and $x_1$ stays bounded below. Otherwise a compact limit would violate accumulation at zero.
+
+\paragraph{Where the sequence ends.}
+Inserting at distance $\theta x_M$ from $t$ improves utility on the interval up to $x_M$ by at least what it would if $t$ were present.
+For small fixed $\theta>0$ and then sufficiently small $r$, the gap expansion gives a gain at least $\tau_0\theta(1-\theta)x_M^2$ at cost at most $\eta+2\nu\theta^2x_M^2$.
+Optimality forces $x_M=O(\sqrt\eta)$.
+If $x_M>\theta x_{M-1}$ this also bounds $x_{M-1}$.
+Otherwise insert at $x_M+\theta(x_{M-1}-x_M)\le2\theta x_{M-1}$.
+The gain is at least $\tau_0\theta(1-\theta)^3x_{M-1}^2$, at cost at most $\eta+8\nu\theta^2x_{M-1}^2$.
+Choosing $\theta$ small enough for both comparisons gives $x_{M-1}=O(\sqrt\eta)$.
+Removing the penultimate price saves at least $\eta$ at distortion cost $O(x_{M-2}^2)$, so $x_{M-2}\ge c_1\sqrt\eta$ for some $c_1>0$.
+
+\paragraph{Geometric spacing.}
+At an interior distance $x_i$ the derivative of the two adjacent gap losses plus the price cost vanishes. No other part of the utility changes under a sufficiently small displacement.
+Thus for $2\le i\le M-1$,
+\[
+ (1+O(x_{i-1}))(x_{i-1}-x_i)
+ =(1+O(x_{i-1}))(x_i-x_{i+1})+(\nu/\tau_0+O(x_i))x_i .
+\]
+The ratios $r_i=x_{i-1}/x_i$ are uniformly bounded for these indices, so $x_{M-1}\asymp\sqrt\eta$.
+Dividing by $x_i$ gives
+\[
+ r_i=2+\nu/\tau_0-1/r_{i+1}+O(x_{i-1}).
+\]
+Since $r_{i+1}\ge1$, all interior ratios exceed $1+\kappa$ for some $\kappa>0$ when $r$ is small enough.
+Consequently $\sum_i x_i=O(1)$. Let $R_+=e^s$, the larger root of $R_++R_+^{-1}=2+\nu/\tau_0$.
+For $i\le M-2$, $|r_i-R_+|\le R_+^{-1}|r_{i+1}-R_+|+O(x_{i-1})$.
+Summing the contraction from the bounded last interior ratio gives $\sum_{i=2}^{M-1}|r_i-R_+|=O(1)$.
+It follows that
+\[
+ (M-2)s=\log(x_1/x_{M-1})+O(1)=\tfrac12\log(1/\eta)+O(1).
+\]
+The leading gap and cost coefficients are unchanged on the left. Counting both sides and possibly $t$ gives $m_\eta=s^{-1}\log(1/\eta)+O(1)$ prices in the neighborhood.
+
+\paragraph{From price count to value.}
+At each local price the cost increase from zero is exactly $\eta$.
+On $[0,C_{\bs}]$ outside the neighborhood the zero-sacrifice cost is bounded away from zero, so only boundedly many further prices occur there. Above $C_{\bs}$ costs are unchanged.
+Comparing an optimizer at $\eta$ to its value at zero gives $\widetilde D_0-\widetilde D_\eta\ge(m_\eta-1)\eta$.
+Comparing an optimizer at $\eta/2$ to its value at $\eta$ gives $\widetilde D_{\eta/2}-\widetilde D_\eta\le(m_{\eta/2}+O(1))\eta/2$.
+Sum the latter bound successively at $\eta/2^j$, using continuity at zero.
+The two bounds give $\widetilde D_0-\widetilde D_\eta=(\eta/s)\log(1/\eta)+O(\eta)$.
+Restoring the first mass once in $T_2(b)=b-D_b$ and again in $\V(b)=b+T_2(b)$ costs only $2\eta$.
+This proves the last assertion of \thmref{thm:trade}.

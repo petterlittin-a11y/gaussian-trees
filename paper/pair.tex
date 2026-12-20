@@ -1,0 +1,105 @@
+\section{One step with several proposals}\label{sec:pair}
+
+Given $K$ independent draws from $Q=N(m,\Sigma)$, return a state with law $P=N(p_0,\Sigma)$, with $\Sigma=CC^\top$ nonsingular. A \emph{hit} keeps a draw unchanged. A \emph{correction} supplies the remaining target mass.
+
+\paragraph{Reduction to one coordinate.}
+Write $d=\|C^{-1}(p_0-m)\|$. For $d=0$ keep the first offer. Otherwise define $e=C^{-1}(p_0-m)/d$.
+In the representation $X=m+CZ$ only the axial score $z=e^\top Z$ changes law, from $N(0,1)$ to $N(d,1)$.
+Perpendicular coordinates are independent of $z$ with the same law under both distributions.
+For $K=1$ accept with probability $\min(1,dP/dQ)$ at the offer. On failure, reflecting $z$ to $d-z$ exchanges the two densities and supplies the correction.
+
+Let $K\ge2$ and $d>0$. In the proposal quantile $u=\Phi(z)$, where $\Phi$ and $\phi$ are the standard normal CDF and density, the target and the largest offer have CDFs and densities
+\[
+\begin{array}{r@{\quad}ll}
+\text{Target}& F(u)=\Phi(z-d),&r(u)=\exp(dz-d^2/2),\\[2pt]
+\text{Maximum}& H(u)=u^K,&h(u)=Ku^{K-1}.
+\end{array}
+\]
+The gap $A=F-H$ (\figref{fig:rule}a) first rises, then falls through zero at $u_0$, then rises to zero again.
+Indeed the derivative of $\log(r/h)$ in $z$ is $d-(K-1)\phi(z)/\Phi(z)$, strictly increasing.
+The log ratio tends to $+\infty$ at both ends and must dip below zero since the densities integrate to one.
+Write $\us$ for the larger density crossing, where $A$ is smallest.
+
+\begin{theorem}[An implementable list optimum]\label{thm:list}
+For $K$ independent Gaussian offers with the target covariance, Pair attains the minimum correction probability
+\begin{equation}
+ \delta_K(d)=H(\us)-F(\us)=\max_{0\le u\le1}\{H(u)-F(u)\}.
+ \label{eq:miss}
+\end{equation}
+Its hit density is $r$ up to $\us$ and $h$ above it. After projection the decision takes $O(K)$ scalar work and $O(\log K)$ parallel depth.
+\end{theorem}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.94\linewidth]{gaussian_rule.pdf}
+\caption{\textbf{Pair at $K=4,d=1$.} (a) Pair priorities on positive heights and correct on negative ones. (b) Corrections fill the orange tail. (c) Minimum list sizes for $99\%$ acceptance on a log scale.}
+\label{fig:rule}
+\end{figure}
+\Needspace{15\baselineskip}
+\subsection{Exchange priorities, keep the winning state}
+
+The target needs mass $1-F(u)$ above $u$. An offer is available there with probability only $1-H(u)$.
+This gives the lower bound in \eqref{eq:miss} \citep[Proposition~3]{bullo2026rass}.
+Always selecting the maximum also leaves some low target scores uncovered. Pair removes this extra loss in two steps.
+
+\paragraph{1. Assign a mark to each offer.}
+When $0<u<u_0$, let $v$ be the other point on the positive excursion with $A(v)=A(u)$, ignoring the null event of a stationary point.
+Give this offer mark $V=v$ with probability
+\begin{equation}
+ s(u)=\frac{r(u)-h(u)}{h(v)-h(u)}.
+ \label{eq:exchange}
+\end{equation}
+Otherwise set $V=u$, including throughout $u\ge u_0$.
+Use independent coins and choose the largest mark.
+For paired points $u<v$ we have $h(u)<r(u)<r(v)<h(v)$, so both exchange probabilities are valid.
+Across a band of heights $|dA|$, the exchanged mass in each direction is $|dA|/(h(v)-h(u))$.
+Thus all marks remain independent uniforms.
+A mark $V$ wins with probability $V^{K-1}$ against the other marks. Summing over slots gives the density of the original winning quantile,
+\begin{equation}
+ g(u)=\E[h(V)\mid u]=
+ \begin{cases}r(u)&u<u_0,\\ h(u)&u\ge u_0.\end{cases}
+ \label{eq:g}
+\end{equation}
+The conditional mean identity is an instance of the inverse-transform martingale coupling \citep{jourdain2020}.
+
+\paragraph{2. Verify the selected offer.}
+Accept it with probability $\min(1,r(u)/g(u))$.
+Rejections have density $h-r$ on $(u_0,\us)$.
+Map each rejected quantile to the point $u'>\us$ at the same negative height of $A$.
+Since $A'=r-h$, this transports the rejected mass to exactly the missing density $r-h$ on $(\us,1)$.
+The state update is $X\leftarrow X+(\Phi^{-1}(u')-z)Ce$. The untouched perpendicular innovation remains independent.
+This proves the distribution and acceptance claims. It also maximizes the hit mass above every axial threshold. For $u\ge\us$ the available mass is exhausted. For $u<\us$ every rule must spend at least $\delta_K(d)$ of the target mass above $u$ on corrections.
+
+\subsection{Decide without solving for a paired point}
+
+If the largest input has $A\le0$, it wins. Otherwise every input is on the positive excursion.
+Call the decreasing side \emph{high} and the increasing side \emph{low}.
+An exchange changes sides and preserves height. For an independent uniform coin $R$, compute
+\[
+ T=h(u)+\frac{r(u)-h(u)}R,\qquad w=\clip(T/K,0,1)^{1/(K-1)}.
+\]
+Switch sides exactly when $A(w)<A(u)$.
+On the low side this tests $w>v$, equivalently $T>h(v)$, or $R<s(u)$.
+On the high side the inequalities in $w$ and $T$ reverse, giving the same coin test.
+Among high marks take the smallest height. If all marks are low, take the largest height.
+
+This algorithm needs only parallel reductions and scalar operations, with $\Phi,\Phi^{-1}$ and elementary functions as primitives.
+The axial projections in dimension $p$ cost $O(pK)$ work after whitening.
+On rejection, one can instead draw the missing coordinate independently with the same residual law.
+\apref{app:lists} gives an explicit sampler requiring fewer than 40 trials in expectation conditional on rejection, uniformly over $K,d$. This completes the implementation bound.
+
+\subsection{How much does list selection matter?}
+
+A fixed rank lottery chooses weights before seeing the list and applies maximal acceptance to the selected law \citep{bullo2026rass}.
+Ascending rank $j$ has density $h_j(u)=K\Prb\{\Bin(K-1,u)=j-1\}$.
+Diffusion greedy rejection sampling (D-GRS) tests successive proposals against the remaining target mass \citep{bullo2026dgrs}.
+
+\begin{proposition}[Rank comparison]\label{prop:rank}
+For $K\ge2,d>0$, Pair's hit density equals $\max_j\min(r,h_j)$ and dominates that of D-GRS pointwise. Every fixed rank lottery has strictly smaller total acceptance.
+\end{proposition}
+
+To see the strict gap, consider lists with just one offer above $\us$.
+An optimal rule must retain it, so a fixed rank lottery would have to choose the maximum with probability one.
+That choice incurs an extra miss probability $\max A>0$. \apref{app:lists} proves the pointwise statements.
+At $d=2$, reaching $99\%$ acceptance takes 406 offers with Pair, 826 with Merge (\secref{sec:merge}), 4,351 with the best fixed rank lottery and 18,478 with D-GRS (\figref{fig:rule}c and \apref{app:numerics}).
+These counts measure the cost of a single hit.

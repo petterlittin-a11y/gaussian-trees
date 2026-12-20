@@ -1,0 +1,54 @@
+\begin{abstract}
+A diffusion sampler can accept the first step more often and still need more denoiser calls.
+We study this tradeoff when a call verifies a tree of Gaussian proposals while preserving the target trajectory law.
+For $K$ independent proposals with the target covariance, Pair attains the known one-step acceptance bound in $O(K)$ scalar work after projection.
+Even with the entire tree available, that objective can be too restrictive.
+When the second step has a local mismatch, giving up $\eta$ in first-step acceptance increases the best expected retained length by $\Theta(\eta\log(1/\eta))$ as $\eta\downarrow0$. This holds at every fixed finite depth of at least two.
+A practical verifier, Merge, compares one random key per branch.
+At a single split into equal arms, it guarantees at least a $1-1/e$ fraction of optimal conditional retention at every depth.
+In offline tests of nine robot policy fits on trees tuned for Merge, Pair retained more first edges but required 6.06 denoiser calls per request versus 5.57 for Merge.
+On simulated PushT inputs, branching reduced mean inference time from 6.39 to 6.13 ms for one request.
+At 16 concurrent requests the same trees were slower than a tuned path, and accounting for batch cost eliminated all splits.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A public PushT diffusion policy makes 100 successive denoiser calls to produce eight robot commands \citep{diffpolicy,pushhf}.
+Suppose the goal is to evaluate that particular policy on many recorded observations.
+Shortening its diffusion schedule can change the distribution of the commands.
+Speculative sampling keeps the schedule intact. It proposes several future states cheaply, evaluates the denoiser on them in one batch, and returns a verified prefix followed by a correction or a fresh transition \citep{bortoli2025,soen2026}.
+
+A batch can hold several possible continuations of the same state.
+Consider two branches with two proposed steps each.
+A verifier that commits to the most promising first step may discover that the second step on its chosen branch is unusable.
+A verifier that examines both continuations can sometimes advance farther, even if it rejects the first step more often.
+Both choices must produce the same law as the original sampler.
+This raises two questions. How much progress does maximizing first-step acceptance cost, even for the best possible verifier? When does the extra progress from branching pay for the wider batch?
+
+\paragraph{From a list to a tree.}
+For one step, \citet[Proposition~3]{bullo2026rass} identified the maximum acceptance probability for an independent Gaussian list and asked how to attain it efficiently.
+We construct \emph{Pair}, which exchanges priorities between candidates and returns the winning proposal unchanged on a hit (\secref{sec:pair}).
+We then allow arbitrary access to the entire tree and its law. Near the maximum first acceptance, the marginal gain in expected length from relaxing that constraint grows logarithmically (\secref{sec:frontier}).
+This result applies even to verifiers that can inspect all descendants before deciding.
+
+\paragraph{A practical rule.}
+We introduce \emph{Merge} for a sampler that sees only the realized tree (\secref{sec:merge}).
+Each branch returns a random key that conveys information about progress yet is independent of its completed output.
+The smallest key wins. We prove optimality among rules that choose by such keys and derive a formula for the probability of reaching each depth.
+Those probabilities let us estimate how much a tree will cost using ordinary target trajectories (\secref{sec:pricing}).
+
+\paragraph{What a speedup measures.}
+A split can reduce denoiser calls while increasing the number of states evaluated per call.
+Our experiments isolate these costs by changing the verifier on a fixed tree (\tabref{tab:swap}), changing concurrency on a fixed engine (\figref{fig:load}), and transferring schedules between devices (\tabref{tab:a100}).
+The baseline for the benefit of branching is a separately tuned path with the same forecast and row limit.
+On PushT the path already takes mean latency from 78.77 to 6.39\,ms. Branching saves a further 0.262\,ms. The distinction matters when deciding whether to implement a tree.
+
+\Needspace{12\baselineskip}
+\paragraph{Related work.}
+List selection relates to channel simulation \citep{liu2019sharp,gunlu2026seq}, multi-draft decoding \citep{spectr,hu,global,listcoupling} and allocation rules \citep{border,diceauc}.
+Pair specializes a one-dimensional martingale coupling \citep{jourdain2020}.
+Fresh completion \citep{block,soen2026} further constrains path couplings \citep{voll,mexit}. Discrete multi-path rules also exploit descendants \citep{thomas,spectrgbv}.
+
+Load-aware systems already adapt draft length and switch between trees and paths \citep{bass2024,coredraft2026,nie2026load}.
+Related diffusion work includes parallel Picard iteration \citep{shihparallel}, autospeculation \citep{huasd}, speculative sampling on PushT \citep{bortoli2025} and learned or cached proposals \citep{tsdp2025,flashvla,sag2026}.
+We price every round including the last active lane.

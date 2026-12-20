@@ -1,0 +1,195 @@
+\section{Experimental protocol and numerical fidelity}\label{app:protocol}
+
+\subsection{Policies and observations}
+
+Each policy reads the previous and current observations, duplicating the initial frame at reset.
+It models 16 commands and returns entries 1 through 8 with zero-based indexing.
+For recordings, training targets run from time $t-1$ through $t+14$ with endpoint replication. We require all eight returned targets $t$ through $t+7$ to exist.
+Splits use whole demonstrations and scaling is fitted on training data.
+
+\paragraph{Real recordings, evaluated offline.}
+For \href{https://diffusion-policy.cs.columbia.edu/data/training/pusht_real.zip}{Push-T} \citep{diffpolicy} we use cameras 1 and 3 and two planar pose coordinates.
+At each 10\,Hz grid time use the most recent frame at or before that time according to the presentation timestamp. Crop columns 160--1119 and resize to $224\times168$.
+Permute 136 demonstrations with NumPy seed 5716021 and take 88 for fitting, 16 for development and 32 for evaluation.
+Stride eight gives 377 development and 774 test queries.
+We predict the recorded commands. The measured poses are inputs.
+
+For RoboMimic real Lift and Can \citep{robomimic} we use the external and wrist views resized to $168\times168$, the end-effector pose and one gripper measurement.
+Each action has seven coordinates.
+For each 200-clip collection use the 20 official validation clips for testing.
+Permute the remaining 180 with seeds 601529113 and 601529114, respectively, assigning the first 160 to fitting.
+Stride four gives 264 and 470 test queries.
+A schema diagnostic inspected extrema and means of the first Lift demonstration before its final split was known. It saw no forecasts or model scores.
+
+\paragraph{Training the nine policies.}
+Use a frozen DINOv2-small encoder \citep{dinotwo} (revision \texttt{ed25f3a}) with learned pooling of patch and class tokens.
+Combine the image and state embeddings into a 256-dimensional context for a temporal U-Net with channels 256, 512 and 1,024.
+Train by noise prediction at uniformly sampled indices of the 100-step schedule. Use batches of 64, AdamW, unit gradient clipping and an exponential moving average with new weight 0.005.
+The three Push-T runs used 25,000 updates at peak learning rate $2\cdot10^{-4}$, with checkpoints selected by a two-draw 10-step DDIM monitor \citep{song2020ddim}.
+Lift and Can used 9,000 and 16,000 updates respectively at peak rate $10^{-4}$ with a four-draw 20-step development energy score.
+The timing target in each case remained the selected model's 100-step ancestral sampler.
+Features were cached for training. Timed requests recomputed all four image embeddings from RGB arrays.
+
+\paragraph{Simulator observations.}
+PushT uses \href{https://huggingface.co/lerobot/diffusion_pusht/tree/046fc281b07dcb97b191aaf3d48b457347f3dabe}{LeRobot revision \texttt{046fc28}} on \texttt{gym-pusht} 0.1.8, with a $96\times96$ image and planar pusher position per observation.
+The denoising state has 32 coordinates.
+The simulated Can and Square tasks use RoboMimic proficient-human low-dimensional convolutional policies (final run-zero EMA weights) in Robosuite 1.4.1 \citep{robosuite} with MuJoCo 2.3.7.
+These models have 160 denoising coordinates.
+Previous PushT speculation results used a state-based policy and reported episode rewards and function evaluations \citep[Table~2]{bortoli2025}.
+Our image-policy timings address a different comparison.
+
+\subsection{Transition, forecast and verifier implementation}
+
+Use the 100-step squared-cosine grid of \texttt{diffusers} 0.33.1. Let $\alpha,\alpha'$ denote successive cumulative signal powers, $\gamma=\alpha/\alpha'$, with final $\alpha'=1$.
+For predicted noise $\epsilon_\theta$, the coefficients of \eqref{eq:ddpm} are
+\begin{align*}
+ y_t(x)&=\clip\big((x-\sqrt{1-\alpha}\,\epsilon_\theta(x,t))/\sqrt\alpha,-1,1\big),\\
+ A_t&=\frac{\sqrt\gamma(1-\alpha')}{1-\alpha},\qquad
+ C_t=\frac{\sqrt{\alpha'}(1-\gamma)}{1-\alpha},\qquad
+ \sigma_t^2=\frac{(1-\alpha')(1-\gamma)}{1-\alpha}.
+\end{align*}
+Start from standard normal noise. At a noninitial restart use the prediction of the parent immediately preceding the emitted correction or bonus as cache $f$.
+Keep that parent state as well. The flat forecast uses $f$ throughout a call.
+A proposed edge with noise $z$ and displacement $g=C_t(y_t-\widehat y_t)/\sigma_t$ has log ratio $g^\top z-\|g\|^2/2$. On a Merge rejection, add $\sigma_t g(1-2g^\top z/\|g\|^2)$ to the draft.
+At zero displacement the edge always succeeds.
+No draft crosses a zero-variance edge.
+
+\paragraph{Initialization.}
+For dedicated simulator runs fit ridge regression with penalty $10^{-4}$, excluding the intercept, to normalized terminal trajectories. On PushT regress residuals from the repeated pusher position.
+Use four stratified observations per episode from 256 fitting and 192 separate scheduling episodes.
+For the low-dimensional arms use eight snapshots per demonstration from 150 fitting and 50 scheduling demonstrations.
+For the real recordings fit the first forecast to normalized training commands with penalty $10^{-3}$ at stride eight for Push-T and stride two for Lift and Can.
+Clip the fitted initialization as for the target.
+
+\paragraph{Response to provisional states.}
+For \tabref{tab:swap}, let $s$ be the restart, $B=T_0\otimes I_c$ an orthogonal temporal basis for $c$ coordinates per command, and
+\[
+ \mu_s=\begin{cases}\sqrt{\alpha_0}f,&s=0,\\
+ A_{s-1}X_{s-1}+C_{s-1}f,&s>0,\end{cases}
+ \qquad \mu_{t+1}=A_t\mu_t+C_tf .
+\]
+Use $\widehat y_t=f+B(\beta_{st}\odot u_t)$ where $u_t=B^\top(x_t-\mu_t)$.
+This forecast keeps the covariance unchanged and depends only on the provisional history.
+To obtain $T_0$, use the eigenvectors of the average of the normalized uncentered temporal second moments of the last 16 consecutive clean-prediction increments on development trajectories.
+At each $s,t$ put $v_{it}=B^\top(y_t(X_{it})-f_i)$ and fit
+\[
+ \beta_{stj}=\clip\left(\frac{\sum_i w_i u_{itj}v_{itj}}
+ {1.002\sum_i w_i u_{itj}^2+10^{-9}},0,8\right).
+\]
+Start with unit weights. Try two reweightings proportional to $\exp(-\|g_i\|^2/8)/\max(10^{-3},\|g_i\|)$, keeping a change only if mean one-edge overlap increases.
+Every verifier on the fixed trees uses this same proposal.
+
+\paragraph{Implementing the swap.}
+The nine schedules have up to eight arms. The optimized Merge kernel assigns one lane to each arm and a reduction at the split.
+For Pair use the selected ratio $r/g$ from \eqref{eq:g} at that edge, drawing the correction from \apref{app:residual}. At a corrected value use a fresh key uniform on $[\min(1,g/r),1]$.
+For Race, if the maximum has $A\le0$ it wins. Otherwise order the heights $A$ increasingly and let $q_i$ be the probability of a high mark.
+The first high mark wins, with the last candidate winning by default.
+Thus $w_i=q_i\prod_{j\prec i}(1-q_j)$ with the last $q_i$ replaced by one.
+Each lane can form its product by comparisons.
+Independently round each $q_i$ to one of the two adjacent multiples of $2^{-8}$ with unchanged expectation, using the direct comparison test of \secref{sec:pair} at grid thresholds and a final random threshold within the bracket.
+These products sum to one and have the original conditional means by independence.
+The resulting randomized Race preserves the selected marginal and first-edge law in real arithmetic, and the argument using $U_J\le W$ still applies.
+It can differ from Race with deterministic weights deeper in the tree.
+
+\Needspace{12\baselineskip}
+\subsection{Fitting and timing}
+
+\paragraph{Dedicated schedules.}
+The shared RTX~4090 system uses PyTorch 2.7.1 and Triton 3.3.1.
+The wide convolutions use FP16 products, fixed partitions of the reduction dimension and FP32 accumulation. State updates and verification use binary64.
+For $T=100$, enumerate paths and layouts $(p,k,h)$ at each restart with $1+p+kh\le128$ and $t+p+h<T$.
+The split menu is $k\in\{2,3,4,5,6,8,12,16,24,32,48,64\}$.
+A path can have any feasible length. Take the running maximum of median device times by width, plus $35\,\mu$s on simulator PushT or $30\,\mu$s on the other policies.
+The temporal response adds $15\,\mu$s per call. Main schedules use up to three sweeps, starting with uniform path weights, then using estimated reach probabilities.
+The cold and independent-edge controls use up to five sweeps.
+
+\Needspace{10\baselineskip}
+\paragraph{Recorded comparison.}
+We designed the swap after seeing earlier timings on these recordings.
+For the five implementations in \secref{sec:swap}, use the five cyclic shifts of the labels in $(0,1,4,2,3)$ modulo five and their reversals.
+Relabel and permute the ten orders independently per window. Each method occupies each position twice, and each ordered pair is adjacent twice.
+Shuffle windows in every pass, using a common fresh seed within an order.
+The $1,508$ windows, three fits per task, five implementations and ten passes give $226,200$ measurements.
+Average within clips, then equally over clips and fits. First and Last in \tabref{tab:swap} divide the corresponding mean hit counts by the mean number of reached split parents.
+For the local replay use four fresh reference trajectories per window and fit.
+The three comparisons relative to Merge use Bonferroni-adjusted $98.33\%$ percentile intervals. Across studies use 20,000 paired bootstrap resamples of the stated units.
+
+\paragraph{Simulator timing.}
+Choose one query per reference episode on 1,024 PushT episodes and 512 each for Can and Square, disjoint from development.
+Time two passes with episode and within-episode method orders randomized and common starting seeds.
+Resample episodes within tasks, pairing all methods and passes.
+The pooled speed statistic is the geometric mean of task-specific ratios of means, minus one.
+Its $98.75\%$ interval adjusts for the original family of four comparisons.
+Task-specific effects in \figref{fig:device} use pointwise $95\%$ intervals. Earlier flat-forecast recording runs in that figure use separate timing sessions and whole-clip resampling.
+
+\paragraph{Packs and regrouping.}
+Use the 768 development paths for PushT and measure seven randomized passes of four graph replays at each width.
+Initial prices include running maxima of $c(qw)/q$ for $q=1,4,16$.
+Price candidates with \eqref{eq:batch} and try up to three marginal updates.
+The split-enabled search also considers the final path table. It selected that initialization and rejected the subsequent change.
+The fitted schedules are frozen before timing.
+
+Randomly partition the 1,024 latency inputs into 64 packs of 16 and run 16 passes, with fresh seeds and randomized pack and service order. Vision runs at singleton width. Only active denoiser rows are pooled and padded.
+Resample entire packs, keeping methods and passes together. Four comparisons use $98.75\%$ intervals.
+For the separate regrouping experiment take 64 groups of 16, six passes, seven schedules and five concurrency levels. Randomize the 35 combinations within each group and pass.
+Each workload completes $16/B$ consecutive packs, with no overlap between packs.
+Resample the 64 groups jointly over all settings. The ratio of ratios uses a $97.5\%$ interval for two primary contrasts. The intervals condition on the reused input bank.
+
+\paragraph{CPUs.}
+For the first two-camera Push-T fit, profile 25 widths in nine randomized passes and reuse the 377 GPU development trajectories.
+The Kunpeng 920 used ONNX Runtime 1.14.1 with six intra-operation threads, four windows per clip and two passes.
+The i7-1260P used ONNX Runtime 1.30.0 with two threads, one of those four windows per clip and one pass.
+Both time full requests from host arrays.
+In 225 comparisons against width 128, all ARM outputs and 65 x86 outputs matched bitwise. The largest x86 discrepancy was below $1.45\cdot10^{-6}$.
+
+\Needspace{11\baselineskip}
+\paragraph{LeRobot on the RTX~4090.}
+For the FP32 adapter start with the repeated pusher position.
+Compare default convolution settings, cuDNN benchmarking and disabled cuDNN in separate processes.
+Profile nine shuffled rounds of eight captured updates per width.
+The serial-selected comparison retimes 12 fixed-width plans on 64 development episodes and uses two passes on 192 other inputs. Both winning plans used eight rows.
+In the per-width comparison, disable cuDNN at widths $1,2,4,8$ and use benchmarking at $16,32,64,96,128$.
+Plan 99 stochastic transitions on 32 ordinary calibration paths, using one sweep over feasible path lengths and, when allowed, all eligible prefixes and arm lengths for two through eight arms.
+Both methods invoke the same captured serial update for the last transition.
+Time two passes on 256 inputs disjoint from the 192-input test. Use paired episode resampling with $97.5\%$ intervals for two primary comparisons in each study.
+
+\Needspace{8\baselineskip}
+\paragraph{A100 evaluation.}
+The shared A100 80\,GB PCIe system used PyTorch 2.8.0 and CUDA 12.8.
+Local backend selections matched the transferred choices at every width.
+Compare 20 distinct programs on 96 development inputs. Freeze the selected plans and record predicted differences from the prices and expected width counts on a separate 1,024-trajectory FP32 bank.
+After 32 preflight inputs, time the remaining 896 of 1,024 observations in 56 groups of 16, one observation per request.
+Two passes over seven configurations yield 12,544 visits.
+Shuffle groups, observations and services and resample groups with all paired measurements.
+The price forecasts were recorded before held-out timing, after observing the development ordering.
+
+\subsection{Numerical checks and their limits}\label{app:fidelity}
+
+An initial CPU reconstruction at a development fork with $d\simeq60.67$ had endpoint error 0.543.
+The checker had used a proposal-centered residual as if centered at the target.
+Subtracting $d$ before adding it to the target mean corrected the checker.
+The GPU kernel, test inputs and tolerances were unchanged.
+After rerunning development checks on 9,570 windows and 470,401 candidate rows, the largest committed-coordinate discrepancy was below $5.74\cdot10^{-14}$.
+All 720 captured trajectories agreed with separate executions.
+The pilot's 7,200 timing visits and 576 reference paths are excluded from \tabref{tab:swap}.
+
+The dedicated PushT implementation and the official sampler under common noise had mean planar disagreement at most 0.00503 and maximum below 0.0298 over the eight commands on 128 development queries in a workspace of width 512.
+For the FP32 per-width adapter, changing slots and neighbors preserved predictions within width in 228,096 state--width comparisons.
+Across widths the maximum standardized transition-mean shift on that panel was at most $1.214\cdot10^{-4}$.
+Equality of traces under a particular test does not imply equality of output distributions in floating point.
+
+\paragraph{Interpreting a width-dependent field.}
+Suppose a configuration $a$ fixed before a call changes the Gaussian mean only through the prefix, depth and configuration, with no dependence on neighboring row values. Let $E_i$ be the norm of this change after whitening. Assume ideal verification for each such field, fresh completion under its own kernels, and a common deterministic readout.
+If $P$ is the reference path law and $P^{\rm run}$ the resulting law, then
+\[
+ \operatorname{TV}(P,P^{\rm run})\le\tfrac12\left(\E_{P,\pi}\sum_i E_i^2\right)^{1/2}.
+\]
+To see this, augment the process with its restart decisions. Given a retained prefix, draw the next state from the field's transition and continue the call with conditional probability $dX_{j+1}/d(X_jP_{j+1}^a)$ as in \eqref{eq:fresh}.
+Use the same conditional decision kernels $\pi$ on a reference process with states drawn from $P$, including any metadata that affect restarts.
+The entropy chain rule cancels the decision kernels. Equal-covariance Gaussian transitions contribute $E_i^2/2$ each.
+Marginalization and Pinsker's inequality give the result.
+A panel maximum is no uniform bound. The comparison also excludes rounding of the verification arithmetic and changes in the terminal deterministic map.
+
+\paragraph{Numerical material.}
+In the ancillary files, \texttt{reproduce.py} recalculates Tables~\ref{tab:swap}--\ref{tab:a100} and the estimates in \figref{fig:load} from paired summaries. The script \texttt{bounds.py} checks every plotted integer budget and the 22 frontier intervals. The script \texttt{layout.py} recomputes the 16-lane comparison from the fixed layout, measured prices and one-lane probability intervals.
+These checks require no GPU. The files omit recordings, trained weights and individual state trajectories.

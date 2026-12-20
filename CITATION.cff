@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the preprint when using these research materials."
+title: "Gaussian Trees: Reference implementations and numerical checks"
+type: software
+version: "1.0.0"
+date-released: 2026-12-20
+repository-code: "https://github.com/petterlittin-a11y/gaussian-trees"
+authors:
+  - given-names: "Xu"
+    family-names: "Liu"
+    affiliation: "University of Electronic Science and Technology of China"
+preferred-citation:
+  type: unpublished
+  title: "Beyond One-Step Optimality: Exact Speculative Tree Verification for Gaussian Diffusions"
+  authors:
+    - given-names: "Xu"
+      family-names: "Liu"
+      affiliation: "University of Electronic Science and Technology of China"
+  year: 2026
+  notes: "Preprint, version 1.0.0"
+  url: "https://github.com/petterlittin-a11y/gaussian-trees/releases/tag/v1.0.0"

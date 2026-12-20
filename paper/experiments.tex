@@ -1,0 +1,180 @@
+\section{When does branching save time?}\label{sec:exp}
+
+We test three decisions in turn. First we hold the tree fixed and change the verifier. Next we change the number of requests that share a batch. Finally we move schedules across devices.
+Our main baseline is \emph{Chain}, a path-only schedule tuned with the same policy, proposal forecast, hardware profile and row limit as Merge.
+
+We measure synchronous host time from prepared observations to eight returned commands.
+The clock includes encoding, transfers, random draws, denoising, verification, correction and synchronization.
+It excludes setup, warm-up, sensing, physics and actuation.
+We randomize order and retain outliers. Unless stated otherwise the device is a shared RTX~4090.
+Intervals describe resampling uncertainty conditional on the fitted models, schedules and timing sessions.
+\apref{app:protocol} gives implementation and sampling details.
+
+\subsection{Changing only the verifier}\label{sec:swap}
+
+We trained three policies per task on real recordings of Push-T, Lift and Can \citep{diffpolicy,robomimic}.
+Each uses two cameras at two times, robot state and a forecast that responds to the provisional trajectory.
+The held-out sets contain 32, 20 and 20 clips, giving 774, 264 and 470 windows per fit, respectively.
+We evaluate these recordings offline.
+
+For each of the nine fits we froze the 100-step schedule tuned for Merge and replaced its verifier with Pair or Race.
+The optimized Merge implementation uses one GPU lane per arm. Its complete trace and command digests matched the original traversal on all 45,240 paired runs.
+Including both implementations and the independently tuned Chain, ten balanced orders gave 226,200 host timings.
+We resampled whole clips within tasks, pairing methods, passes and fits.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{What changes on the same trees?} First and Last are the percentages of reached split parents at which the first edge or the full arm was retained. Calls and latency are clip-balanced means. The final column is the geometric mean of nine within-fit time ratios with paired $98.33\%$ intervals. Ratios above one favor Merge. Chain uses its own path.}
+\label{tab:swap}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrl@{}}
+\toprule
+Method & First (\%) & Last (\%) & Calls & Time (ms) & Time / Merge\\
+\midrule
+Chain & --- & --- & 6.321 & 7.26 & $1.046\ [1.032,1.059]$ \\
+Pair & 95.0 & 23.7 & 6.056 & 7.42 & $1.069\ [1.056,1.081]$ \\
+Race & 94.7 & 31.2 & 5.566 & 7.16 & $1.032\ [1.019,1.046]$ \\
+Merge & 93.0 & 31.1 & 5.572 & 6.93 & $1$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{First acceptance and total progress.}
+Pair retained more first edges than Merge ($95.0\%$ versus $93.0\%$) but completed fewer arms ($23.7\%$ versus $31.1\%$, \tabref{tab:swap}).
+Earlier choices can change which splits a run visits. To isolate the decision at the split, we held Merge's visitation probabilities fixed on 18,096 fresh ordinary target trajectories.
+Replacing Merge locally with Pair raised first retention from $93.22\%$ to $94.92\%$ and lowered full-arm retention from $31.02\%$ to $23.17\%$.
+
+Equation \eqref{eq:attribute} assigns Pair a saving of 0.022 calls per request at the first split edge and an extra 0.519 calls at later edges. All three tasks show the same signs.
+The net predicted increase is 0.497 calls, compared with the measured 0.484.
+
+\paragraph{Nearly equal work can take different amounts of time.}
+Race and Merge averaged 5.566 and 5.572 calls and processed 204.5 and 204.4 rows per request.
+Race took $3.2\%$ longer. Its additional selection arithmetic did not pay off on these layouts.
+Its first-edge rate differs from Pair's because complete runs can encounter different splits.
+Merge was $1.046\times$ as fast as Chain.
+The fixed-tree comparison leaves open how Pair or Race would perform on separately tuned layouts.
+
+\FloatBarrier
+\Needspace{19\baselineskip}
+\subsection{Changing concurrency}\label{sec:load}
+
+We now use a different model, the public \emph{PushT} image policy on simulator observations \citep{pushhf}.
+The denoiser uses mixed precision. States and verification use binary64.
+Serial makes all 100 ancestral calls. Chain and Merge share calibration paths, prices and the same forecast.
+Chain searches every feasible path length up to the 128-row limit. Merge also permits one split.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{End-to-end PushT latency on an RTX~4090.} Times are means in ms for a single request or an entire pack of 16. Launches count denoiser calls per pack. Cold starts take one serial step. Step tests individual edges and Block uses \eqref{eq:path}. The last two rows permit branching and price the pack jointly or by equal shares. A dash denotes an unreported comparison.}
+\label{tab:pusht}
+\small
+\begin{tabular*}{.84\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Schedule & Single (ms) & Pack of 16 (ms) & Launches\\
+\midrule
+Serial & 78.77 & 110.74 & 100.00\\
+Step, cold & 8.99 & --- & ---\\
+Step, fitted start & 7.28 & --- & ---\\
+Block, cold & 7.74 & --- & ---\\
+\midrule
+Chain & 6.39 & 72.67 & 6.32\\
+Merge & 6.13 & 77.77 & 5.74\\
+\midrule
+Equal share & --- & 65.65 & 11.40\\
+Priced & --- & 65.59 & 11.09\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{One request.}
+Most of the improvement over Serial already appears with a cold start and independent edge tests (\tabref{tab:pusht}).
+Fitting the initial forecast and verifying whole blocks gives Chain.
+Enabling splits then saves 0.262\,ms. This accounts for $0.36\%$ of the total time saved over Serial and gives a $4.3\%$ speed gain over Chain (paired $95\%$ interval $[1.9,6.8]\%$).
+Across the three simulator policies PushT, Can and Square, the pooled gain was inconclusive at $0.85\%$ ($98.75\%$ interval $[-1.21,2.99]\%$).
+The simulated Can policy and the recorded Can study use distinct data and models.
+
+\Needspace{6\baselineskip}
+\paragraph{Sixteen requests.}
+The original Merge schedule used fewer launches than Chain but took longer, 77.77 versus 72.67\,ms per pack.
+Repricing with \eqref{eq:batch} chose the same \emph{unbranched} schedule in both searches.
+It nearly doubled the launch count while reducing mean billed rows from 2,292 to 1,684 and latency to 65.59\,ms.
+The simpler equal-share price $c(16w)/16$ achieved 65.65\,ms, a ratio of $1.001$ ($98.75\%$ interval $[0.970,1.033]$). We cannot distinguish these two timings reliably.
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[c]{.53\linewidth}
+\includegraphics[width=\linewidth]{gaussian_regroup.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.425\linewidth}
+\caption{\textbf{Regrouping the same requests.} Each workload produces 16 answers in groups of $B$. The vertical axis is $100(T_\mathrm{Chain}/T_\mathrm{Merge}-1)$ for the original schedules. Solid points show host time ratios with paired pointwise $95\%$ intervals. The dashed line uses the price model.}
+\label{fig:load}
+\end{minipage}
+\end{figure}
+
+\paragraph{Controlling for the implementation.}
+The singleton and pack columns use different front ends and timing sessions.
+We therefore regrouped identical inputs and seeds on a single engine (\figref{fig:load}).
+For each schedule, all traces matched across groupings in 215,040 lane requests.
+The Chain/Merge time ratio fell from $1.037$ $[0.991,1.086]$ at $B=1$ to $0.940$ $[0.919,0.960]$ at $B=16$.
+The ratio of these ratios was $1.104$ (paired $97.5\%$ interval $[1.042,1.172]$).
+At $B=2$ the model predicted $+1.09\%$ and we measured $-1.74\%$ with an interval spanning zero.
+The data do not pinpoint the crossover.
+
+\Needspace{8\baselineskip}
+\paragraph{Can a better verifier rescue the original tree?}
+We used a common price grid at both loads and a bank of 1,024 fresh target trajectories (\apref{app:costs}).
+For one request we gave a block path optimizer past lengths and advances for three calls and then revealed the whole trajectory.
+Even with this advantage, its expected charge was at least 4.619\,ms, above the 4.444\,ms upper bound for Merge.
+At $B=16$ we allowed the original Merge schedule any feasible advances, even coordinated across lanes.
+Every pack still cost at least 40.290\,ms, above the repriced path's mean charge of at most 36.434\,ms.
+These are bounds on denoiser charges for the specified designs. They exclude host overhead and leave other branching layouts open.
+
+\FloatBarrier
+\Needspace{17\baselineskip}
+\subsection{Changing the device and backend}\label{sec:hardware}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{gaussian_hardware.pdf}
+\caption{\textbf{The cost of width depends on the device.} (a) Denoiser time relative to one row for a two-camera Push-T model, on log axes. (b) Speed gain over tuned Chain with paired $95\%$ intervals. The recordings here use a flat forecast. \tabref{tab:swap} uses a displacement-dependent forecast. The bottom two rows transfer the first camera model's GPU layouts to CPUs.}
+\label{fig:device}
+\end{figure}
+
+\paragraph{A wider batch on CPUs.}
+For the camera model in \figref{fig:device}, 32 rows cost less than twice one row on the GPU.
+On two CPUs the cost grew almost linearly. Transferring the GPU layouts gave Merge speed changes of $-14.2\%$ on ARM and $-20.3\%$ on x86 relative to transferred Chain.
+Local pricing chose paths on both CPUs.
+
+\Needspace{9\baselineskip}
+\paragraph{Two LeRobot implementations.}
+We ran PushT with unmodified LeRobot 0.4.4 modules, FP32 inference, TF32 disabled and a NumPy verifier \citep{cadene2026lerobot}.
+With the backend that minimized serial latency on the RTX~4090, the tuned single path (Path) and Merge took 178.37 and 176.72\,ms on 192 inputs.
+In a separate 256-input test with backend selection by width and a shared final update, they took 54.38 and 47.43\,ms.
+The Path/Merge ratios were $1.009$ $[0.981,1.039]$ and $1.146$ $[1.088,1.208]$ ($97.5\%$ intervals).
+The two comparisons change several implementation choices.
+On 256 reference paths for the latter implementation the largest observed change in a clean prediction across widths was $0.00774$ in normalized units.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{Transfer to a shared A100 on 896 held-out inputs.} Times and differences are in ms. $\Delta$ is Merge minus Path. We recorded forecasts after development and before held-out timing. Intervals are paired $95\%$ intervals over 56 groups.}
+\label{tab:a100}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Profile & Path & Merge & Predicted $\Delta$ & Observed $\Delta$ & Path / Merge\\
+\midrule
+Transfer & 92.27 & 103.38 & $+12.92$ & $+11.11$ & $0.893\ [0.882,0.903]$\\
+Local & 92.28 & 90.25 & $-2.35$ & $-2.03$ & $1.022\ [1.007,1.037]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\Needspace{7\baselineskip}
+\paragraph{A held-out device transfer.}
+The transferred Merge schedule first launches 128 padded rows. On an A100 that launch cost 44.15\,ms, above the estimated 31.63\,ms break-even price with all other prices fixed.
+Local tuning retained Path and selected a Merge schedule that starts with 32 rows and never launches 128.
+The orderings seen on 96 development inputs persisted in held-out timing and agreed in sign with both forecasts (\tabref{tab:a100}).
+
+Retuning Merge saved 13.13\,ms. Allowing splits saved 2.03\,ms over the locally tuned path.
+Local Merge made \emph{more} calls (5.05 versus 4.90) but used fewer billed rows (155 versus 178).
+We compare times within each host because the software and background load differed.

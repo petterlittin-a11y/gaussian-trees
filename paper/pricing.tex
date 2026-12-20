@@ -1,0 +1,94 @@
+\section{Pricing a tree from ordinary trajectories}\label{sec:pricing}
+
+A longer retained prefix skips calls. A split also adds work to the current call.
+To compare the two we measure the time $c(w)$ of a denoiser batch with $w$ rows, including any rounding to a supported width.
+We call the sum of these prices the \emph{charge}. End-to-end latency also includes work outside the denoiser.
+
+\subsection{One request}
+
+Given observation $o$, the diffusion policies in this study use ancestral updates \citep{ddpmho,diffpolicy}
+\begin{equation}
+ X_{t+1}=A_tX_t+C_t y_t(X_t,o)+\sigma_t Z_{t+1},\qquad Z_{t+1}\sim N(0,I).
+ \label{eq:ddpm}
+\end{equation}
+Here $y_t$ predicts a clipped clean action sequence. A cheap forecast in place of $y_t$ gives a Gaussian proposal with unchanged covariance.
+At a restart we cache the prediction of the last committed parent. A linear fit or the current position initializes the cache.
+Some forecasts also depend on the provisional state (\apref{app:protocol}). The last, deterministic step uses the target prediction.
+
+A schedule specifies a tree at each possible restart $t$.
+On an ordinary target trajectory we can reconstruct the cache and compute the proposal-to-target ratio along the trajectory at any restart.
+By \eqref{eq:merge}, the probability $S_{t,j}$ of retaining at least $j$ proposals conditional on this trajectory requires no simulated siblings.
+Set $S_{t,0}=1$ and $S_{t,j}=0$ beyond the tree depth. The probability of advancing by $j+1$ is $S_{t,j}-S_{t,j+1}$.
+
+Let $V_t$ be the expected remaining charge conditional on the trajectory. Future calls use fresh randomness given the committed history.
+Expanding over possible advances and collecting adjacent terms gives
+\begin{equation}
+ V_t=c(w_t)+V_{t+1}+\sum_{j\ge1} S_{t,j}(V_{t+j+1}-V_{t+j}),
+ \qquad V_t=0\quad(t\ge T),
+ \label{eq:price}
+\end{equation}
+where $T$ is the number of diffusion steps.
+The difference in parentheses can be positive. A longer prefix can land at a more expensive restart.
+
+On a finite bank of trajectories, propagate the advance probabilities forward to get the probability of reaching each restart on each path.
+Update the entries in reverse order, minimizing \eqref{eq:price} averaged with those reach weights.
+Earlier entries determine the reach probabilities and later entries determine the continuation values.
+Thus each minimizing change cannot increase empirical cost. At deployment only the restart index is needed.
+
+\paragraph{Attributing a change to individual depths.}
+Hold the tree schedule, forecast and row prices fixed.
+Let $\omega_t^\M$ be the probability under Merge of reaching $t$ conditional on one target trajectory.
+For Pair ($\Pa$) and Merge ($\M$), subtract \eqref{eq:price} for the two rules, inserting the expectation of Pair's continuation value under Merge's advance law.
+Iterating until the horizon gives the performance difference identity \citep{kakade2002}
+\begin{equation}
+ V^{\Pa}_0-V^\M_0=\sum_t\omega^\M_t
+ \sum_{j\ge1}(S^{\Pa}_{t,j}-S^\M_{t,j})
+ (V^{\Pa}_{t+j+1}-V^{\Pa}_{t+j}).
+ \label{eq:attribute}
+\end{equation}
+Setting every call price to one separates the first split edge's contribution to the call count from that of all later edges.
+Reversing the reference changes the attribution while preserving the total.
+
+\subsection{Several requests starting together}
+
+Suppose two independent requests each take one or two calls with equal probability. They average 1.5 calls apiece but occupy 1.75 synchronized rounds.
+Charging an average request misses the time spent waiting for the last one to finish.
+
+Consider $B$ independent, identically distributed requests, one per lane. All start together and no new request enters a retired lane.
+Let $H_{r,t}$ be the probability that one lane is at restart $t<T$ at the start of round $r$, given its trajectory.
+Initialize $H_{0,t}=\ind\{t=0\}$ and propagate
+\[
+ H_{r+1,s}=\sum_{t<s}H_{r,t}(S_{t,s-t-1}-S_{t,s-t}),\qquad s<T.
+\]
+For $w>0$ the width law is $u_r(w)=\E[\sum_{t<T} H_{r,t}\ind\{w_t=w\}]$.
+The remaining probability $u_r(0)$ is the chance of completion.
+With $c(0)=0$, independence across lanes gives the expected charge and launch count
+\begin{equation}
+ \mathcal C_B=\sum_{r,z}c(z)[u_r^{*B}](z),\qquad
+ \mathcal N_B=\sum_r\big(1-u_r(0)^B\big).
+ \label{eq:batch}
+\end{equation}
+The convolution adds widths within each round. Rounds can be dependent.
+
+To update one lane, hold the other $B-1$ fixed and charge the incremental cost
+$\sum_z[u_r^{*(B-1)}](z)\{c(z+w)-c(z)\}$ in round $r$.
+The same backward sweep now uses round-dependent continuation values and weights $H_{r,t}$.
+A simultaneous change in every lane can still hurt. We apply it only if recomputing $\mathcal C_B$ gives a strict decrease.
+This procedure optimizes a finite empirical objective without guaranteeing a global minimum.
+It assumes that the batch acts independently on each row and that paths are sampled independently. Correlated requests can require a different joint law.
+
+\subsection{Screening a candidate split}
+
+A shared path of $p$ edges and $k$ arms of length $h$ cost $1+p+kh$ rows including the root.
+Compare Merge with a path of depth $p+h$. Survival agrees through $p$. For $j>p$, the proof of \thmref{thm:split} and $x\le f_k(x)\le kx$ imply
+\[
+ 0\le S_{t,j}^\M-D_j\le\min\{(k-1)D_j,\ D_p-D_j\}.
+\]
+In a local update, let $\Delta_{ji}$ be the coefficient of depth $j$ on trajectory $i$ in \eqref{eq:price}, including visitation weights and, for a pack, summation over rounds.
+Weight the bounds $\min(1-D_{ji},(k-1)D_{ji})$ and $D_{pi}-D_{ji}$ by $(-\Delta_{ji})_+$ and sum each separately.
+The smaller sum bounds the possible future saving. Add the candidate's own row price to the path's continuation cost and subtract this saving.
+If the result exceeds the best path cost, skip that split.
+
+In a complete PushT refit, 9,762 of 6,633,000 candidates passed both tests.
+Sharing prefix calculations required 45,540 arm-length evaluations, avoiding $99.31\%$ of the unscreened work by this count.
+On a Xeon the mean NumPy refit fell from 93.25 to 9.85\,s with identical schedules (\apref{app:costs}).

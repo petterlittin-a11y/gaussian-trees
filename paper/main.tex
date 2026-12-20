@@ -1,0 +1,153 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=25mm,bottom=26mm,headheight=23pt,headsep=12pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{CJKutf8}
+\usepackage{amsmath,mathtools,amsthm}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage[scaled=.97]{sourcesanspro}
+\usepackage{microtype,graphicx,booktabs,array,tabularx,enumitem}
+\usepackage{xcolor,titlesec,caption,fancyhdr,needspace,placeins}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[unicode,pdfencoding=auto,psdextra]{hyperref}
+\usepackage{bookmark}
+\definecolor{ink}{HTML}{152F42}
+\definecolor{accent}{HTML}{006664}
+\definecolor{rulegray}{HTML}{A2B6BA}
+\definecolor{links}{HTML}{155272}
+\hypersetup{colorlinks=true,citecolor=accent,linkcolor=links,urlcolor=links,
+ pdfauthor={Xu Liu},
+ pdftitle={Beyond One-Step Optimality: Exact Speculative Tree Verification for Gaussian Diffusions},
+ pdfsubject={Exact sampling and inference for diffusion policies},
+ pdfkeywords={Gaussian diffusion, speculative sampling, draft trees, diffusion policies},
+ bookmarksdepth=2,bookmarksnumbered=true,pdfdisplaydoctitle=true}
+% Map extensible newtx delimiters to their text equivalents for copy and search.
+\pdfglyphtounicode{parenleftbig}{0028}\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{parenleftBig}{0028}\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{parenleftbigg}{0028}\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{parenleftBigg}{0028}\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{bracketleftBig}{005B}\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{bracketleftbigg}{005B}\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{bracketleftBigg}{005B}\pdfglyphtounicode{bracketrightBigg}{005D}
+\pdfglyphtounicode{braceleftbig}{007B}\pdfglyphtounicode{bracerightbig}{007D}
+\pdfglyphtounicode{braceleftBig}{007B}\pdfglyphtounicode{bracerightBig}{007D}
+\pdfglyphtounicode{braceleftbigg}{007B}\pdfglyphtounicode{bracerightbigg}{007D}
+\pdfglyphtounicode{braceleftBigg}{007B}\pdfglyphtounicode{bracerightBigg}{007D}
+\pdfgentounicode=1
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{ink}Beyond One-Step Optimality}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}\nouppercase{\rightmark}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\renewcommand{\subsectionmark}[1]{}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{opening}{\fancyhf{}\fancyfoot[C]{\small\sffamily\color{ink}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\color{accent}\thesection}{.68em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries\color{ink}}{\thesubsubsection}{.65em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.25ex plus .7ex minus .3ex}{.9ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .6ex minus .2ex}{.65ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{1.4ex plus .4ex}{.4ex}
+\titlespacing*{\paragraph}{0pt}{1.25ex plus .3ex minus .25ex}{.54em}
+\captionsetup{labelfont={bf,color=ink},textfont=small,labelsep=period,
+ singlelinecheck=false,justification=justified,skip=6pt}
+\captionsetup[table]{position=top}
+\setlist{leftmargin=1.7em,topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlength{\textfloatsep}{13pt plus 3pt minus 2pt}
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\renewcommand{\topfraction}{.91}
+\renewcommand{\bottomfraction}{.84}
+\renewcommand{\textfraction}{.07}
+\renewcommand{\floatpagefraction}{.76}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\bibsep}{4pt plus 1pt}
+\renewcommand{\bibfont}{\small}
+\urlstyle{same}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=5000
+\linespread{1.04}
+\raggedbottom
+\newtheoremstyle{result}{7pt plus 2pt}{6pt plus 1pt}{\itshape}{}{\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\barPhi}{\overline{\Phi}}
+\newcommand{\M}{\mathrm{M}}
+\newcommand{\Pa}{\mathrm{P}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\V}{\mathcal V}
+\newcommand{\bs}{b_\star}
+\newcommand{\us}{u_\star}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\apref}[1]{Appendix~\ref{#1}}
+\newcommand{\secref}[1]{Section~\ref{#1}}
+\newcommand{\thmref}[1]{Theorem~\ref{#1}}
+\newcommand{\figref}[1]{Figure~\ref{#1}}
+\newcommand{\tabref}[1]{Table~\ref{#1}}
+\title{Beyond One-Step Optimality\\[.14em]
+  {\normalfont\fontsize{15.6}{19}\selectfont
+   Exact Speculative Tree Verification for Gaussian Diffusions}}
+\author{Xu Liu\ \textnormal{(\begin{CJK*}{UTF8}{gbsn}刘旭\end{CJK*})}\\[.22em]
+  {\normalfont\normalsize University of Electronic Science and Technology of China, Chengdu, China}}
+\date{}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{opening}
+  \pdfbookmark[1]{Beyond One-Step Optimality}{firstpage}
+  \begin{center}
+  {\sffamily\bfseries\color{ink}\fontsize{23.2}{27}\selectfont\@title\par}
+  \vspace{1em}
+  {\large\bfseries\@author\par}
+  \end{center}}
+\makeatother
+\renewenvironment{abstract}
+ {\begin{list}{}{\setlength{\leftmargin}{1.4em}\setlength{\rightmargin}{1.4em}
+    \setlength{\topsep}{4pt}\setlength{\parsep}{0pt}}
+   \item[]\small\noindent\textbf{\color{ink}Abstract.}\enspace\ignorespaces}
+ {\end{list}}
+\begin{document}
+\maketitle
+\input{opening}
+\input{pair}
+\input{frontier}
+\input{merge}
+\input{pricing}
+\input{experiments}
+\input{discussion}
+\FloatBarrier
+\clearpage
+\markright{References}
+\phantomsection\addcontentsline{toc}{section}{References}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\clearpage
+\appendix
+\input{lists}
+\clearpage
+\input{proof}
+\clearpage
+\input{coefficient}
+\clearpage
+\input{numerics}
+\clearpage
+\input{costs}
+\clearpage
+\input{protocol}
+\end{document}

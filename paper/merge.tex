@@ -1,0 +1,163 @@
+\Needspace{14\baselineskip}
+\section{Choosing a branch after verification}\label{sec:merge}
+
+The optimum in \secref{sec:frontier} can depend on integrals over subtrees that the sampler never builds.
+Merge needs only the proposed nodes. Its central device is a uniform random variable, or \emph{key}, that is independent of the completed target trajectory and informative about how much of it was retained.
+
+\subsection{What an exact verifier can keep}
+
+Write $Y$ for the completed trajectory, $P_j$ for a target transition and $X_j$ for the subprobability measure of prefixes retained through depth $j$. Its mass is $b_j$. Set $X_0$ to unit mass at the root.
+Fresh completion gives
+\begin{equation}
+ X_j\le X_{j-1}P_j,\qquad
+ S_j(y):=\Prb(\text{retain through }j\mid Y=y)=\frac{dX_j}{dP_{1:j}}(y_{1:j}).
+ \label{eq:fresh}
+\end{equation}
+Indeed, trajectories stopping before $j-1$ have already restarted by step $j$. Subtract their contribution from the target law through $j$. What remains includes both $X_j$ and the corrections at step $j$. Likewise, every stop before $j$ has a fresh suffix after $j$, which proves the second identity.
+Conversely, for any randomized choice of an offered prefix satisfying these inequalities, $X_{j-1}P_j-X_j$ projects to the law of stops at $j-1$. Its conditional distribution at the stopped prefix supplies a valid correction. Completing freshly then recovers the target law.
+
+For a single proposed path with conditional ratios $L_i=dQ_i/dP_i$, retention through $j$ also requires every earlier prefix to be available. By \eqref{eq:fresh},
+\begin{equation}
+ S_j(y)\le D_j(y):=\min_{0\le i\le j}\prod_{\ell=1}^{i}L_\ell(y_{1:\ell}).
+ \label{eq:path}
+\end{equation}
+The empty product is one. Block verification attains all these bounds together \citep{block,spectrgbv,soen2026}.
+After a branch is chosen without using descendants, \eqref{eq:path} applies with the proposal law of the chosen path, including its selected density at the split.
+
+\paragraph{Why a hit flag is insufficient.}
+Suppose two standard normal offers are verified separately for $N(1,1)$ by maximal acceptance.
+Write $a=\Phi(-1/2)$. Each arm hits with probability $2a$, and every correction is above $1/2$.
+Choosing any hit whenever available, using only the flags, raises the probability of an output below $1/2$ from $a=0.3085$ to $[1-(1-2a)^2]/2=0.4267$.
+A key independent of the output avoids this bias.
+
+\subsection{Merge and its information restriction}
+
+At every parent, the outgoing arms are independent, have the same remaining shape and use the same kernels at equal histories. Each arm must produce an exact response and a uniform key independent of its completed output.
+The parent chooses among these responses using only their keys and independent randomness.
+Within each arm a retained prefix must use its first proposal and the recursively obtained child response.
+We call this the \emph{key-only class}. Pair compares actual sibling proposals and lies outside it.
+
+\begin{center}
+\begin{minipage}{.97\linewidth}
+\hrule height .65pt
+\vspace{5pt}
+\textbf{Merge on a Gaussian tree}\hfill\textit{One batched target evaluation}\par
+\begin{enumerate}[leftmargin=1.55em]
+\item Draw the tree and evaluate the target on all rows, including the root.
+Assign each leaf an independent uniform key. Process all other nodes from the leaves up.
+\item At child $x$ with key $U$, compute $r=p(x)/q(x)$. If $U<r$, keep the edge and child response with key $U/r$. Otherwise discard the suffix, record $z\mapsto d-z$ and keep $U$.
+\item Among $k$ such responses choose the smallest key $v$. Pass the chosen response and the new key $f_k(v)=1-(1-v)^k$ to the parent.
+\item At the root emit the retained prefix and its correction, or a fresh transition at the reached leaf.
+Only the winning path needs to be materialized.
+\end{enumerate}
+\vspace{1pt}
+\hrule height .45pt
+\end{minipage}
+\end{center}
+
+\Needspace{7\baselineskip}
+\begin{theorem}[Conditional optimum with keys]\label{thm:merge}
+For mutually absolutely continuous transition laws, Merge maximizes $S_j(y)$ in the key-only class simultaneously at all depths for almost every $y$.
+With $K_i$ children per parent at depth $i-1$, $S_j(y)$ is the final value of $D$ after initializing $D=1$ and applying the following update for $i=j,\ldots,1$.
+\begin{equation}
+ D\ \leftarrow\ f_{K_i}\left(\min\{1,D/r_i\}\right),
+ \qquad r_i=\frac{dP_i}{dQ_i}(y_i\mid y_{<i}).
+ \label{eq:merge}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First consider one arm. Conditional on an output $y_i$, a retained edge has probability $b_0=\min(1,1/r_i)$.
+On a hit the returned key $U/r_i$ fills $[0,b_0]$ uniformly.
+For a Gaussian correction, reflection reciprocates the density ratio, so the unchanged failed key fills $[b_0,1]$ uniformly.
+For general laws draw from the normalized positive part of $P_i-Q_i$ on a rejection and generate a fresh uniform key on this latter interval at the corrected value.
+In both cases the returned key is uniform independent of the completed trajectory. This uses independence of the child's key from its completed suffix and fresh completion on failure.
+
+If the child can retain the required suffix with probability at most $D$ given the trajectory, the one-arm bound is $\min(1,D/r_i)$. The retained sublaw is dominated by the first proposal times the child's retained sublaw and by the target.
+When the child's success event is $U\le D$, the returned key falls below $\min(1,D/r_i)$ exactly on success, up to null events.
+At a leaf the threshold is one. This also proves attainability in \eqref{eq:path} for unary nodes.
+
+Now fix $y$. For each arm, draw its key and simulate an independent success indicator from the conditional law of retention given that key and $y$.
+Since the key and output are independent and the parent sees only keys, the selected indicator has the required conditional success probability.
+It is bounded by the union of the simulated successes, whose probability is at most \eqref{eq:merge}.
+This argument compares conditional laws at the same $y$ without requiring two realized arms to agree.
+With equal thresholds the minimum key attains the union.
+Its CDF $f_{K_i}$ restores uniformity, preserves output independence and maps each threshold to the value in \eqref{eq:merge}.
+Induction proves the result.
+\end{proof}
+
+\paragraph{A four-row example.}
+Take a shared edge with $r=0.8$ followed by two children with ratios $0.1$ and $0.9$ and leaf keys $0.12$ and $0.45$.
+The first child rejects and keeps key $0.12$. The second accepts with key $0.50$.
+The smaller key wins, so the shared node returns $f_2(0.12)=0.2256$.
+The root retains the shared edge with key $0.2256/0.8=0.282$, then corrects the first child.
+Choosing the only successful child by its hit flag would have produced a different rule.
+
+\Needspace{13\baselineskip}
+\subsection{A sharp bound against unrestricted verifiers}
+
+Take $p$ shared edges followed by $k$ independent equal arms of $h$ edges each.
+Assume positive transition densities and common proposal kernels at equal histories.
+Write $a_i=\sum_{\ell=1}^i\log L_\ell$, $a_0=0$. There are $N_i=1$ prefixes through depth $i\le p$ and $N_i=k$ thereafter.
+
+\begin{theorem}[One split]\label{thm:split}
+For any exact rule $R$ with fresh completion, every $1\le j\le p+h$ and almost every target trajectory,
+\[
+ S^R_j\le U_j:=\min_{0\le i\le j}N_i e^{a_i},\qquad
+ S_j^\M\ge\big[1-(1-1/k)^k\big]U_j\ge(1-1/e)U_j ,
+\]
+where $\M$ denotes Merge. The factor $f_k(1/k)$ is sharp even on one Gaussian step.
+\end{theorem}
+\begin{proof}
+The retained prefix density relative to the target is bounded by the expected count of available prefixes, $N_i e^{a_i}$. Apply \eqref{eq:fresh} through all earlier depths.
+For $j\le p$ Merge attains $U_j$. Otherwise let $m=\min_{0\le i\le p} e^{a_i}$ and $x=\min_{p\le i\le j}e^{a_i-a_p}$.
+Equations \eqref{eq:path} and \eqref{eq:merge} give
+\[
+ S_j^\M=\min\{m,e^{a_p}f_k(x)\},\qquad
+ U_j=\min\{m,e^{a_p}\min(1,kx)\}.
+\]
+Concavity up to $1/k$ and monotonicity thereafter give $f_k(x)\ge f_k(1/k)\min(1,kx)$.
+For sharpness take $p=0$, $h=1$ and $z=d/2+(\log k)/d$.
+There $r=k$, so Merge attains $f_k(1/k)$, whereas Pair attains $\Phi(z)^{k-1}\to1$ as $d\to\infty$.
+Continuity gives positive-measure violations of any larger factor.
+\end{proof}
+
+\Needspace{14\baselineskip}
+\subsection{Where Pair and Merge exchange places}\label{sec:crossing}
+
+Apply Pair at the split and then verify its chosen path using \eqref{eq:path}. Write $r$ and $g$ for the target and selected densities relative to one proposal at the split.
+For arm depth $\ell$, let $D_{\ell-1}$ be the path bound for the $\ell-1$ edges \emph{after} the first edge of the arm. Set $v_\ell=D_{\ell-1}/r$.
+At zero displacement use $r=g=1$. Before the common prefix the probabilities are
+\begin{equation}
+ P_\ell=\min(1,g v_\ell),\qquad M_\ell=f_k(\min(1,v_\ell)).
+ \label{eq:cross}
+\end{equation}
+Both are transformed by $x\mapsto\min(m,e^{a_p}x)$ on the shared prefix.
+
+\begin{proposition}[Ordering by depth]\label{prop:cross}
+For $k\ge2$ Gaussian offers with the target covariance at the split and positive transition densities, Pair has at least as high conditional retention as Merge at the first split edge.
+Once Merge has strictly higher retention on a completed trajectory, it keeps that strict lead at all greater depths in the call.
+\end{proposition}
+
+Indeed $P_\ell\ge M_\ell$ exactly when $g\ge\psi_k(v_\ell)$ for $\psi_k(v)=f_k(\min(1,v))/v$.
+This function is strictly decreasing for $k\ge2$, and $v_\ell$ cannot increase.
+A strict loss for Pair also requires $e^{a_p}P_\ell<m$, which persists.
+\apref{app:lists} proves the initial inequality.
+A crossing need never occur. Even when it does, total length can favor either rule, as in the two-branch example.
+
+\paragraph{Race as a control for descendant information.}
+Let $w_i$ be the probability that Pair selects slot $i$ conditional on the sibling list, integrating over its marks.
+For each of the slot's possible marks, multiply its probability by the probabilities that all other marks are smaller, then sum.
+Race uses the child keys $U_i$ in exponential clocks \citep{races},
+\[
+ E_i=-\log(1-U_i)/w_i,\qquad J=\arg\min_i E_i,\qquad W=1-e^{-E_J},
+\]
+with infinite time for zero weight.
+The density of winner $i$ at time $s$ is $w_i e^{-s}$.
+Thus $W$ is uniform independent of the winner given the list, and $U_J=1-(1-W)^{w_J}\le W$.
+
+Verify the selected edge with ratio $r/g$ and key $W$. On a rejection use Pair's residual and a key uniform on $[\min(1,g/r),1]$ at the corrected output.
+On a hit the new key is $V=gW/r$.
+This preserves Pair's first-edge law. Whenever $V\le\min(1,gD_{\ell-1}/r)$ the edge succeeds and $U_J\le W\le D_{\ell-1}$, guaranteeing the required child prefix.
+Race therefore weakly improves all later conditional retentions over Pair on the same tree.
+Its additional arithmetic has a measurable cost.

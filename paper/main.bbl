@@ -1,0 +1,224 @@
+\begin{thebibliography}{39}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Chi et~al.(2023)Chi, Xu, Feng, Cousineau, Du, Burchfiel, Tedrake, and Song]{diffpolicy}
+Cheng Chi, Zhenjia Xu, Siyuan Feng, Eric Cousineau, Yilun Du, Benjamin Burchfiel, Russ Tedrake, and Shuran Song.
+\newblock {Diffusion Policy: Visuomotor Policy Learning via Action Diffusion}.
+\newblock Robotics: Science and Systems, 2023.
+\newblock URL \url{https://arxiv.org/abs/2303.04137}.
+
+\bibitem[{LeRobot}(2026)]{pushhf}
+{LeRobot}.
+\newblock {Diffusion PushT}.
+\newblock Public checkpoint, revision 046fc28, 2026.
+\newblock \href{https://huggingface.co/lerobot/diffusion_pusht/tree/046fc281b07dcb97b191aaf3d48b457347f3dabe}{Model card and weights}, accessed December 2026.
+
+\bibitem[{De Bortoli} et~al.(2025){De Bortoli}, Galashov, Gretton, and Doucet]{bortoli2025}
+Valentin {De Bortoli}, Alexandre Galashov, Arthur Gretton, and Arnaud Doucet.
+\newblock {Accelerated Diffusion Models via Speculative Sampling}.
+\newblock In \emph{Proceedings of the 42nd International Conference on Machine Learning}, volume 267, pages 12590--12631, 2025.
+\newblock \href{https://proceedings.mlr.press/v267/de-bortoli25a.html}{Proceedings}.
+
+\bibitem[Soen et~al.(2026)Soen, Husain, {De Bortoli}, and Doucet]{soen2026}
+Alexander Soen, Hisham Husain, Valentin {De Bortoli}, and Arnaud Doucet.
+\newblock {Accelerating Speculative Diffusions via Block Verification}.
+\newblock \href{https://arxiv.org/abs/2606.13426v1}{arXiv:2606.13426v1}, 2026.
+
+\bibitem[Bullo et~al.(2026{\natexlab{a}})Bullo, Liu, G{\"u}ner, Mukherjee, and G{\"u}nd{\"u}z]{bullo2026rass}
+Marcello Bullo, Yanxiao Liu, {\"O}yk{\"u}~S{\i}la G{\"u}ner, Arpan Mukherjee, and Deniz G{\"u}nd{\"u}z.
+\newblock {Rank-Aware Speculative Sampling for Diffusion Draft Trees}.
+\newblock \href{https://arxiv.org/abs/2610.02251}{arXiv:2610.02251}, 2026{\natexlab{a}}.
+
+\bibitem[Liu et~al.(2019)Liu, Yassaee, and Verd{\'u}]{liu2019sharp}
+Jingbo Liu, Mohammad~H. Yassaee, and Sergio Verd{\'u}.
+\newblock {Sharp Bounds for Mutual Covering}.
+\newblock \emph{IEEE Transactions on Information Theory}, 65\penalty0 (12):\penalty0 8067--8083, 2019.
+\newblock URL \url{https://arxiv.org/abs/1901.00179}.
+
+\bibitem[G{\"u}nl{\"u} and Bloch(2026)]{gunlu2026seq}
+Onur G{\"u}nl{\"u} and Matthieu Bloch.
+\newblock {Selected-Sequence Simulation}.
+\newblock \href{https://arxiv.org/abs/2612.11132}{arXiv:2612.11132}, 2026.
+
+\bibitem[Sun et~al.(2023)Sun, Suresh, Ro, Beirami, Jain, and Yu]{spectr}
+Ziteng Sun, Ananda~Theertha Suresh, Jae~Hun Ro, Ahmad Beirami, Himanshu Jain, and Felix Yu.
+\newblock {SpecTr: Fast Speculative Decoding via Optimal Transport}.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2310.15141}.
+
+\bibitem[Hu et~al.(2025{\natexlab{a}})Hu, Zheng, Viswanathan, Chen, Rossi, Wu, Manocha, and Huang]{hu}
+Zhengmian Hu, Tong Zheng, Vignesh Viswanathan, Ziyi Chen, Ryan~A. Rossi, Yihan Wu, Dinesh Manocha, and Heng Huang.
+\newblock {Towards Optimal Multi-draft Speculative Decoding}.
+\newblock \href{https://arxiv.org/abs/2502.18779}{arXiv:2502.18779}, 2025{\natexlab{a}}.
+
+\bibitem[Thomas and Pal(2026)]{global}
+Rahul Thomas and Arka Pal.
+\newblock {Global Resolution: Optimal Multi-Draft Speculative Sampling via Convex Optimization}.
+\newblock In \emph{International Conference on Learning Representations}, 2026.
+\newblock \href{https://proceedings.iclr.cc/paper_files/paper/2026/hash/83995c2acef585ae0f0d647154cfdd85-Abstract-Conference.html}{Conference proceedings}.
+
+\bibitem[Rowan et~al.(2025)Rowan, Phan, and Khisti]{listcoupling}
+Joseph Rowan, Buu Phan, and Ashish Khisti.
+\newblock {List-Level Distribution Coupling with Applications to Speculative Decoding and Lossy Compression}.
+\newblock \href{https://arxiv.org/abs/2506.05632}{arXiv:2506.05632}, 2025.
+
+\bibitem[Border(1991)]{border}
+Kim~C. Border.
+\newblock {Implementation of Reduced Form Auctions: A Geometric Approach}.
+\newblock \emph{Econometrica}, 59\penalty0 (4):\penalty0 1175--1187, 1991.
+\newblock \doi{10.2307/2938181}.
+
+\bibitem[Dughmi et~al.(2019)Dughmi, Kempe, and Qiang]{diceauc}
+Shaddin Dughmi, David Kempe, and Ruixin Qiang.
+\newblock {Alea Iacta Est: Auctions, Persuasion, Interim Rules, and Dice}.
+\newblock In \emph{ITCS}, 2019.
+\newblock \doi{10.4230/LIPIcs.ITCS.2019.31}.
+
+\bibitem[Jourdain and Margheriti(2020)]{jourdain2020}
+Benjamin Jourdain and William Margheriti.
+\newblock {A new family of one dimensional martingale couplings}.
+\newblock \emph{Electronic Journal of Probability}, 25, 2020.
+\newblock \doi{10.1214/20-EJP543}.
+\newblock URL \url{https://arxiv.org/abs/1808.01390}.
+
+\bibitem[Sun et~al.(2025)Sun, Mendlovic, Leviathan, Aharoni, Ro, Beirami, and Suresh]{block}
+Ziteng Sun, Uri Mendlovic, Yaniv Leviathan, Asaf Aharoni, Jae~Hun Ro, Ahmad Beirami, and Ananda~Theertha Suresh.
+\newblock {Block Verification Accelerates Speculative Decoding}.
+\newblock In \emph{International Conference on Learning Representations}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2403.10444}.
+
+\bibitem[V{\"o}llering(2016)]{voll}
+Florian V{\"o}llering.
+\newblock {On maximal agreement couplings}.
+\newblock \href{https://arxiv.org/abs/1608.01511}{arXiv:1608.01511}, 2016.
+
+\bibitem[Ernst et~al.(2019)Ernst, Kendall, Roberts, and Rosenthal]{mexit}
+Philip~A. Ernst, Wilfrid~S. Kendall, Gareth~O. Roberts, and Jeffrey~S. Rosenthal.
+\newblock {MEXIT}: Maximal un-coupling times for stochastic processes.
+\newblock \emph{Stochastic Processes and their Applications}, 129\penalty0 (2):\penalty0 355--380, 2019.
+\newblock \doi{10.1016/j.spa.2018.03.001}.
+\newblock URL \url{https://arxiv.org/abs/1702.03917}.
+
+\bibitem[Thomas et~al.(2026)Thomas, Hidary, and Pal]{thomas}
+Rahul Thomas, David Hidary, and Arka Pal.
+\newblock {Greedy Multi-Path Block Verification for Faster Decoding in Speculative Sampling}.
+\newblock \href{https://arxiv.org/abs/2602.16961v2}{arXiv:2602.16961v2}, 2026.
+
+\bibitem[Lin et~al.(2026)Lin, Sheng, Cai, and Zhou]{spectrgbv}
+Yijun Lin, Jinhao Sheng, Qingyue Cai, and Feng Zhou.
+\newblock {SpecTr-GBV: Multi-Draft Block Verification Accelerating Speculative Decoding}.
+\newblock \href{https://arxiv.org/abs/2604.25925}{arXiv:2604.25925}, 2026.
+
+\bibitem[Qian et~al.(2024)Qian, Gonugondla, Ha, Shang, Gouda, Nallapati, Sengupta, Ma, and Deoras]{bass2024}
+Haifeng Qian, Sujan~Kumar Gonugondla, Sungsoo Ha, Mingyue Shang, Sanjay~Krishna Gouda, Ramesh Nallapati, Sudipta Sengupta, Xiaofei Ma, and Anoop Deoras.
+\newblock {BASS}: Batched attention-optimized speculative sampling.
+\newblock In \emph{Findings of the Association for Computational Linguistics: ACL 2024}, pages 8214--8224, 2024.
+\newblock URL \url{https://aclanthology.org/2024.findings-acl.489/}.
+
+\bibitem[Ding et~al.(2026)Ding, Han, Lin, and Zhang]{coredraft2026}
+Zezhen Ding, Zean Han, Ruihan Lin, and Jiheng Zhang.
+\newblock {CORE-DRAFT}: Cost-reward modeling for draft length routing in batched speculative decoding.
+\newblock \href{https://arxiv.org/abs/2612.06332}{arXiv:2612.06332}, 2026.
+
+\bibitem[Nie et~al.(2026)Nie, Gao, Liang, Yu, Wang, Sun, and Liu]{nie2026load}
+Hong Nie, Zhangchi Gao, Yuqian Liang, Jun Yu, Bo~Wang, Jianqing Sun, and Shengping Liu.
+\newblock {Seeing What Matters, Verifying What Pays: Load-Adaptive Speculative Decoding for Vision-Language Models}.
+\newblock \href{https://arxiv.org/abs/2611.01617}{arXiv:2611.01617}, 2026.
+
+\bibitem[Shih et~al.(2023)Shih, Belkhale, Ermon, Sadigh, and Anari]{shihparallel}
+Andy Shih, Suneel Belkhale, Stefano Ermon, Dorsa Sadigh, and Nima Anari.
+\newblock {Parallel Sampling of Diffusion Models}.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~36, 2023.
+\newblock URL \url{https://arxiv.org/abs/2305.16317}.
+
+\bibitem[Hu et~al.(2025{\natexlab{b}})Hu, Das, Sadigh, and Anari]{huasd}
+Hengyuan Hu, Aniket Das, Dorsa Sadigh, and Nima Anari.
+\newblock {Diffusion Models are Secretly Exchangeable: Parallelizing {DDPMs} via Auto Speculation}.
+\newblock In \emph{Proceedings of the 42nd International Conference on Machine Learning}, volume 267 of \emph{Proceedings of Machine Learning Research}, pages 24270--24289, 2025{\natexlab{b}}.
+\newblock URL \url{https://proceedings.mlr.press/v267/hu25d.html}.
+
+\bibitem[Li et~al.(2025)Li, Feng, Meng, Ji, Tang, Fan, Wen, Li, Zhu, Xia, Wang, and Wang]{tsdp2025}
+Ye~Li, Jiahe Feng, Yuan Meng, Kangye Ji, Chen Tang, Jiajun Fan, Xinwan Wen, Jiawei Li, Wenwu Zhu, Shu-Tao Xia, Xin Wang, and Zhi Wang.
+\newblock {TS-DP: Reinforcement Speculative Decoding For Temporal Adaptive Diffusion Policy Acceleration}.
+\newblock \href{https://arxiv.org/abs/2512.15773}{arXiv:2512.15773}, 2025.
+
+\bibitem[Niu et~al.(2026)Niu, Gu, Zhao, Liang, Wang, Hu, Wang, and Li]{flashvla}
+Jiahui Niu, Kefan Gu, Yucheng Zhao, Shengwen Liang, Tiancai Wang, Xing Hu, Ying Wang, and Huawei Li.
+\newblock {Realtime-VLA FLASH: Speculative Inference Framework for Diffusion-based VLAs}.
+\newblock \href{https://arxiv.org/abs/2605.13778}{arXiv:2605.13778}, 2026.
+
+\bibitem[Xiu et~al.(2026)Xiu, Wang, Wei, Zhao, Ning, Li, Wan, Zhang, Yu, and Chen]{sag2026}
+Lingkun Xiu, Xiaobo Wang, Bingwen Wei, Ruoyu Zhao, Jiahong Ning, Maoqing Li, Renquan Wan, Xiao-Ping Zhang, Jincheng Yu, and Xinlei Chen.
+\newblock {Speculative Action Generation for World Action Models}.
+\newblock \href{https://arxiv.org/abs/2611.36009}{arXiv:2611.36009}, 2026.
+
+\bibitem[Bullo et~al.(2026{\natexlab{b}})Bullo, Liu, G{\"u}ner, Mukherjee, and G{\"u}nd{\"u}z]{bullo2026dgrs}
+Marcello Bullo, Yanxiao Liu, {\"O}yk{\"u}~S{\i}la G{\"u}ner, Arpan Mukherjee, and Deniz G{\"u}nd{\"u}z.
+\newblock {Accelerating Diffusion Sampling via Speculative Draft Trees}.
+\newblock \href{https://arxiv.org/abs/2609.17691}{arXiv:2609.17691}, 2026{\natexlab{b}}.
+
+\bibitem[Kobus and Gunduz(2025)]{races}
+Szymon Kobus and Deniz Gunduz.
+\newblock {Speculative Sampling via Exponential Races}.
+\newblock In \emph{Findings of the Association for Computational Linguistics: ACL 2025}, 2025.
+\newblock URL \url{https://aclanthology.org/2025.findings-acl.936/}.
+
+\bibitem[Ho et~al.(2020)Ho, Jain, and Abbeel]{ddpmho}
+Jonathan Ho, Ajay~N. Jain, and Pieter Abbeel.
+\newblock {Denoising Diffusion Probabilistic Models}.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~33, pages 6840--6851, 2020.
+\newblock URL \url{https://arxiv.org/abs/2006.11239}.
+
+\bibitem[Kakade and Langford(2002)]{kakade2002}
+Sham~M. Kakade and John Langford.
+\newblock {Approximately Optimal Approximate Reinforcement Learning}.
+\newblock In \emph{Proceedings of the Nineteenth International Conference on Machine Learning}, pages 267--274, 2002.
+\newblock URL \url{https://dblp.org/rec/conf/icml/KakadeL02.html}.
+
+\bibitem[Mandlekar et~al.(2021)Mandlekar, Xu, Wong, Nasiriany, Wang, Kulkarni, Fei-Fei, Savarese, Zhu, and Mart{\'i}n-Mart{\'i}n]{robomimic}
+Ajay Mandlekar, Danfei Xu, Josiah Wong, Soroush Nasiriany, Chen Wang, Rohun Kulkarni, Li~Fei-Fei, Silvio Savarese, Yuke Zhu, and Roberto Mart{\'i}n-Mart{\'i}n.
+\newblock {What Matters in Learning from Offline Human Demonstrations for Robot Manipulation}.
+\newblock \href{https://arxiv.org/abs/2108.03298}{arXiv:2108.03298}, 2021.
+
+\bibitem[Cadene et~al.(2026)Cadene, Aliberts, Capuano, Aractingi, Zouitine, Kooijmans, Choghari, Russi, Pascal, Palma, Shukor, Moss, Soare, Aubakirova, Lhoest, Gallou{\'e}dec, and Wolf]{cadene2026lerobot}
+Remi Cadene, Simon Aliberts, Francesco Capuano, Michel Aractingi, Adil Zouitine, Pepijn Kooijmans, Jade Choghari, Martino Russi, Caroline Pascal, Steven Palma, Mustafa Shukor, Jess Moss, Alexander Soare, Dana Aubakirova, Quentin Lhoest, Quentin Gallou{\'e}dec, and Thomas Wolf.
+\newblock {LeRobot}: An open-source library for end-to-end robot learning.
+\newblock \href{https://arxiv.org/abs/2602.22818}{arXiv:2602.22818}, 2026.
+
+\bibitem[He and {Thinking Machines Lab}(2025)]{hebatch}
+Horace He and {Thinking Machines Lab}.
+\newblock {Defeating Nondeterminism in {LLM} Inference}.
+\newblock Thinking Machines Lab, 2025.
+\newblock \href{https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/}{Technical article, September 10}.
+
+\bibitem[Gond et~al.(2026)Gond, Kamath, Ramjee, and Panwar]{gondbatch}
+Raja Gond, Aditya~K Kamath, Ramachandran Ramjee, and Ashish Panwar.
+\newblock {LLM-42}: Enabling determinism in {LLM} inference with verified speculation.
+\newblock \href{https://arxiv.org/abs/2601.17768}{arXiv:2601.17768}, 2026.
+
+\bibitem[Robbins(1955)]{robbins1955}
+Herbert Robbins.
+\newblock {A remark on {Stirling}'s formula}.
+\newblock \emph{The American Mathematical Monthly}, 62\penalty0 (1):\penalty0 26--29, 1955.
+\newblock \doi{10.2307/2308012}.
+
+\bibitem[Oquab et~al.(2023)Oquab, Darcet, Moutakanni, Vo, Szafraniec, Khalidov, Fernandez, Haziza, Massa, El-Nouby, Assran, Ballas, Galuba, Howes, Huang, Li, Misra, Rabbat, Sharma, Synnaeve, Xu, Jegou, Mairal, Labatut, Joulin, and Bojanowski]{dinotwo}
+Maxime Oquab, Timothée Darcet, Théo Moutakanni, Huy Vo, Marc Szafraniec, Vasil Khalidov, Pierre Fernandez, Daniel Haziza, Francisco Massa, Alaaeldin El-Nouby, Mahmoud Assran, Nicolas Ballas, Wojciech Galuba, Russell Howes, Po-Yao Huang, Shang-Wen Li, Ishan Misra, Michael Rabbat, Vasu Sharma, Gabriel Synnaeve, Hu~Xu, Hervé Jegou, Julien Mairal, Patrick Labatut, Armand Joulin, and Piotr Bojanowski.
+\newblock {DINOv2: Learning Robust Visual Features without Supervision}.
+\newblock \href{https://arxiv.org/abs/2304.07193}{arXiv:2304.07193}, 2023.
+
+\bibitem[Song et~al.(2020)Song, Meng, and Ermon]{song2020ddim}
+Jiaming Song, Chenlin Meng, and Stefano Ermon.
+\newblock {Denoising Diffusion Implicit Models}.
+\newblock \href{https://arxiv.org/abs/2010.02502}{arXiv:2010.02502}, 2020.
+
+\bibitem[Zhu et~al.(2020)Zhu, Wong, Mandlekar, Mart{\'i}n-Mart{\'i}n, Joshi, Lin, Maddukuri, Nasiriany, and Zhu]{robosuite}
+Yuke Zhu, Josiah Wong, Ajay Mandlekar, Roberto Mart{\'i}n-Mart{\'i}n, Abhishek Joshi, Kevin Lin, Abhiram Maddukuri, Soroush Nasiriany, and Yifeng Zhu.
+\newblock {robosuite: A Modular Simulation Framework and Benchmark for Robot Learning}.
+\newblock \href{https://arxiv.org/abs/2009.12293}{arXiv:2009.12293}, 2020.
+
+\end{thebibliography}
